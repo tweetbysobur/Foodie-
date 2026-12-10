@@ -253,14 +253,15 @@ function Splash({ onDone }: { onDone: () => void }) {
     <button
       onClick={onDone}
       aria-label="Welcome to Foodie. Tap to continue"
-      className="flex min-h-dvh w-full cursor-default flex-col bg-green text-center"
+      className="relative flex min-h-dvh w-full cursor-default flex-col overflow-hidden bg-white text-center"
     >
-      <span className="splash-clip relative block h-[66dvh] w-full overflow-hidden rounded-b-[44px]">
-        <Image src="/brand/foodie-photo.webp" alt="" fill priority sizes="(max-width: 480px) 100vw, 480px" className="object-cover object-[75%_30%]" />
+      <span aria-hidden className="splash-wash absolute inset-x-0 top-0 h-[78dvh]" />
+      <span className="splash-photo relative block h-[64dvh] w-full">
+        <Image src="/brand/foodie-girl-cut.webp" alt="" width={725} height={900} priority className="absolute bottom-0 right-0 h-full w-auto max-w-none" />
       </span>
-      <span className="flex flex-1 flex-col items-center justify-center px-8 pb-[env(safe-area-inset-bottom)]">
-        <FoodieLogo className="text-[48px]" />
-        <span className="animate-page mt-4 font-[family-name:var(--font-body)] text-[13px] font-medium tracking-[0.05em] text-peach">Welcome back, we gat you covered</span>
+      <span className="relative flex flex-1 flex-col items-center justify-center px-8 pb-[env(safe-area-inset-bottom)]">
+        <FoodieLogo tone="dark" className="text-[48px]" />
+        <span className="animate-page mt-4 font-[family-name:var(--font-body)] text-[13px] font-medium tracking-[0.05em] text-ink">Welcome back, we gat you covered</span>
       </span>
     </button>
   );
