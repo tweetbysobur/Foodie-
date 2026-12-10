@@ -29,9 +29,9 @@
   --color-danger: #b4381a;
   --color-danger-soft: #fbe4dc;
 
-  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  --font-wordmark: var(--font-outfit), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: var(--font-geist), ui-sans-serif, sans-serif;
 
   --radius-card: 20px;
   --radius-tile: 16px;
@@ -41,7 +41,7 @@
 }
 
 /*
-  Type scale: Outfit throughout, compact like the reference Home screen.
+  Type scale: Geist for headings and prices, Inter for body, compact like the reference Home screen.
   Letter spacing has three values only: headings -0.01em, uppercase labels +0.06em, the rest 0.
 */
 @utility t-display {

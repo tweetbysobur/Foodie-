@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit } from "next/font/google";
+import { Geist, Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 
-/** Outfit: the one typeface, from headline to tab labels. */
-const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
+/** Geist: headings, names, prices, buttons, navigation. */
+const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
+/** Inter: body and supporting text. */
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Foodie",
@@ -21,7 +23,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-NG" className={outfit.variable}>
+    <html lang="en-NG" className={`${geist.variable} ${inter.variable}`}>
       <body className="min-h-dvh">
         <Providers>{children}</Providers>
       </body>
