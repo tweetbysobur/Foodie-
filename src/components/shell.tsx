@@ -253,15 +253,11 @@ function Splash({ onDone }: { onDone: () => void }) {
     <button
       onClick={onDone}
       aria-label="Welcome to Foodie. Tap to continue"
-      className="relative flex min-h-dvh w-full cursor-default flex-col overflow-hidden bg-white text-center"
+      className="flex min-h-dvh w-full cursor-default flex-col items-center justify-center bg-green px-8 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-center"
     >
-      <span className="splash-photo absolute inset-0">
-        <Image src="/brand/foodie-girl-cut.webp" alt="" width={725} height={900} priority className="absolute left-0 top-0 h-full w-auto max-w-none" />
-      </span>
-      <span className="relative mt-auto flex flex-col items-center px-8 pb-[calc(env(safe-area-inset-bottom)+56px)]">
-        <FoodieLogo tone="dark" className="text-[48px]" />
-        <span className="animate-page mt-4 font-[family-name:var(--font-body)] text-[13px] font-medium tracking-[0.05em] text-green">Welcome back, we gat you covered</span>
-      </span>
+      <Image src="/brand/foodie-mark-ongreen.webp" alt="" width={132} height={132} priority className="animate-pop" />
+      <FoodieLogo className="mt-7 text-[56px]" />
+      <span className="animate-page mt-5 font-[family-name:var(--font-body)] text-[13px] font-medium tracking-[0.05em] text-peach">Welcome back, we gat you covered</span>
     </button>
   );
 }

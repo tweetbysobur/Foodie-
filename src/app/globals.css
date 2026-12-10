@@ -278,9 +278,3 @@ select {
 .logo-plate { display: inline-block; opacity: 0; animation: logo-plate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; animation-delay: 0.45s; }
 .logo-rule { transform-origin: left; transform: scaleX(0); animation: logo-rule 0.6s ease-out forwards; animation-delay: 0.95s; }
 @media (prefers-reduced-motion: reduce) { .logo-letter, .logo-plate, .logo-rule { animation: none; opacity: 1; transform: none; } }
-
-/* Splash: green blended into white */
-.splash-wash { background: radial-gradient(90% 60% at 85% 35%, #5fa586 0%, #a9d3bd 42%, rgba(255,255,255,0) 100%), linear-gradient(180deg, #dcebdd 0%, #ffffff 100%); }
-@keyframes photo-in { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
-.splash-photo { -webkit-mask-image: linear-gradient(to bottom, #000 66%, transparent 88%); mask-image: linear-gradient(to bottom, #000 66%, transparent 88%); animation: photo-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@media (prefers-reduced-motion: reduce) { .splash-photo { animation: none; } }
