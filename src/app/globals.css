@@ -288,3 +288,17 @@ select {
 .splash-sun { opacity: 0; animation: sun-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s forwards; }
 .splash-ring { opacity: 0; animation: sun-in 1.2s ease-out 0.3s forwards; }
 @media (prefers-reduced-motion: reduce) { .splash-sun, .splash-ring { animation: none; opacity: 1; } }
+
+/* Splash: 3D colour blocks */
+@keyframes slab-up { from { opacity: 0; transform: translateY(70px); } to { opacity: 1; transform: none; } }
+.slab { position: absolute; bottom: 0; opacity: 0; animation: slab-up 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.slab-a { right: -8%; width: 64%; height: 92%; border-radius: 999px 999px 0 0; z-index: 2; animation-delay: 0.25s;
+  background: linear-gradient(155deg, #2f7a5d 0%, #205c46 45%, #123b2d 100%);
+  box-shadow: inset 3px 3px 0 rgba(255,255,255,0.18), -10px 0 0 #0f3326, -20px 0 0 rgba(15,51,38,0.55), -34px 20px 50px rgba(0,0,0,0.35); }
+.slab-b { right: 38%; width: 36%; height: 74%; border-radius: 26px 26px 0 0; z-index: 1; animation-delay: 0.1s;
+  background: linear-gradient(160deg, #ff9a63 0%, #ff7138 45%, #cf4510 100%);
+  box-shadow: inset 3px 3px 0 rgba(255,255,255,0.35), 10px 0 0 #a8360b, 20px 0 0 rgba(168,54,11,0.5), 0 18px 40px rgba(0,0,0,0.3); }
+.slab-c { right: 8%; width: 46%; height: 100%; border-radius: 22px 22px 0 0; z-index: 0; animation-delay: 0s;
+  background: linear-gradient(170deg, #ffe3d2 0%, #ffc9a8 60%, #f0a77c 100%); mix-blend-mode: screen; opacity: 0.9;
+  box-shadow: inset 3px 3px 0 rgba(255,255,255,0.5); }
+@media (prefers-reduced-motion: reduce) { .slab { animation: none; opacity: 1; } }

@@ -255,11 +255,15 @@ function Splash({ onDone }: { onDone: () => void }) {
       aria-label="Welcome to Foodie. Tap to continue"
       className="relative flex min-h-dvh w-full cursor-default flex-col items-start overflow-hidden bg-green px-7 pt-[calc(env(safe-area-inset-top)+72px)] text-left"
     >
-      <span aria-hidden className="splash-sun absolute -right-[38%] bottom-[2%] size-[120vw] max-h-[620px] max-w-[620px] rounded-full bg-orange" />
-      <span aria-hidden className="splash-ring absolute -right-[46%] bottom-[-6%] size-[140vw] max-h-[720px] max-w-[720px] rounded-full border border-peach/25" />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 h-[70dvh] max-h-[640px]">
+        <span className="slab slab-c" />
+        <span className="slab slab-b" />
+        <span className="slab slab-a" />
+      </div>
+      <span aria-hidden className="pointer-events-none absolute inset-0 z-[5] bg-[radial-gradient(120%_80%_at_100%_100%,rgba(255,113,56,0.35),transparent_60%)] mix-blend-soft-light" />
       <FoodieLogo className="relative z-10 text-[52px]" />
       <span className="animate-page relative z-10 mt-5 max-w-[190px] font-[family-name:var(--font-body)] text-[13px] font-medium leading-relaxed tracking-[0.05em] text-peach">Welcome back, we gat you covered</span>
-      <Image src="/brand/foodie-girl.webp" alt="" width={366} height={450} priority className="sticker absolute -right-5 bottom-0 z-0 h-[58dvh] max-h-[560px] w-auto max-w-none" />
+      <Image src="/brand/foodie-girl-cut.webp" alt="" width={366} height={450} priority className="sticker absolute -right-6 bottom-0 z-[3] h-[56dvh] max-h-[560px] w-auto max-w-none" />
     </button>
   );
 }
