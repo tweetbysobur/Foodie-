@@ -63,26 +63,24 @@ export default function HomePage() {
       </header>
 
       {/* Location and search */}
-      <div className="-mt-1 flex gap-2.5 px-5 md:max-w-xl md:px-0">
+      <div className="-mt-2 flex flex-col gap-3 px-5 md:max-w-xl md:px-0">
         <button
           onClick={() => setAddrOpen(true)}
-          className="flex min-w-0 flex-1 items-center gap-3 rounded-[18px] bg-surface py-2.5 pl-2.5 pr-4 text-left shadow-soft transition-shadow hover:shadow-float"
+          className="flex w-fit max-w-full items-center gap-1.5 text-left active:opacity-60"
           aria-label={`Deliver to ${address?.label ?? "home"}, ${address?.area}, ${address?.city}. Change address`}
         >
-          <IconTile icon={MapPin} tone="orange" size={42} />
-          <span className="min-w-0 flex-1">
-            <span className="block text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted-ink">Deliver to · {address?.label ?? "Home"}</span>
-            <span className="block truncate text-[15px] font-bold text-ink">{address ? `${address.area}, ${address.city}` : "Add an address"}</span>
-          </span>
-          <ChevronDown className="size-[18px] shrink-0 text-muted" strokeWidth={1.75} aria-hidden />
+          <MapPin className="size-[17px] shrink-0 text-orange-strong" strokeWidth={2} aria-hidden />
+          <span className="truncate text-[14.5px] font-semibold text-ink">{address ? `${address.area}, ${address.city}` : "Add an address"}</span>
+          <ChevronDown className="size-4 shrink-0 text-muted-ink" strokeWidth={2} aria-hidden />
         </button>
-        <Link href="/search" aria-label="Search food and vendors" className="grid w-[60px] shrink-0 place-items-center rounded-[18px] bg-surface text-green shadow-soft transition-shadow hover:shadow-float">
-          <Search className="size-[21px]" strokeWidth={1.75} aria-hidden />
+        <Link href="/search" aria-label="Search food and vendors" className="flex h-12 items-center gap-2.5 rounded-full bg-sage/70 px-4 text-[15px] text-muted-ink active:bg-sage">
+          <Search className="size-[19px] text-green" strokeWidth={2} aria-hidden />
+          Search food or vendors
         </Link>
       </div>
 
       {/* Categories */}
-      <div className="no-scrollbar -mt-1 flex gap-2 overflow-x-auto px-5 pb-1 md:flex-wrap md:px-0" role="group" aria-label="Food categories">
+      <div className="no-scrollbar -mt-2 flex gap-2 overflow-x-auto px-5 pb-1 md:flex-wrap md:px-0" role="group" aria-label="Food categories">
         {(["all", ...(ready?.categories.map((c) => c.id) ?? [])] as (CategoryId | "all")[]).map((id) => {
           const on = cat === id;
           return (
@@ -169,7 +167,7 @@ export default function HomePage() {
         ) : (
           <div className="no-scrollbar flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 md:grid md:grid-cols-4 md:gap-5 md:overflow-visible md:px-0 lg:grid-cols-5">
             {shown.map((m, i) => (
-              <FoodCard key={m.id} item={m} priority={i < 3} className="w-[142px] shrink-0 snap-start md:w-auto" />
+              <FoodCard key={m.id} item={m} priority={i < 3} className="w-[176px] shrink-0 snap-start md:w-auto" />
             ))}
           </div>
         )}

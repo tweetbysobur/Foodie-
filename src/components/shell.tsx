@@ -38,11 +38,11 @@ export function BottomNav() {
   const totals = useCartSummary();
   if (FULL_SCREEN.some((r) => r.test(path))) return null;
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col items-center gap-2.5 px-3 pb-[calc(12px+env(safe-area-inset-bottom))] md:hidden">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col items-center md:hidden">
       {totals.count > 0 && (
         <Link
           href="/cart"
-          className="pointer-events-auto flex min-h-[50px] w-full max-w-md items-center gap-3 rounded-full bg-green px-5 text-white shadow-float transition-transform active:scale-[0.98]"
+          className="pointer-events-auto mx-3 mb-2.5 flex min-h-[50px] w-[calc(100%-24px)] max-w-md items-center gap-3 rounded-full bg-green px-5 text-white shadow-float transition-transform active:scale-[0.98]"
         >
           <ShoppingBag key={totals.count} className="animate-bump size-[22px] shrink-0 text-orange" aria-hidden />
           <span className="t-button flex-1 text-[15px]">
@@ -51,7 +51,7 @@ export function BottomNav() {
           <span className="t-price text-[16px]">{naira(totals.subtotal)}</span>
         </Link>
       )}
-      <nav aria-label="Main" className="pointer-events-auto flex w-full max-w-md justify-between rounded-[26px] bg-surface px-2 py-1 shadow-float">
+      <nav aria-label="Main" className="pointer-events-auto flex w-full justify-around border-t border-green/10 bg-cream/80 px-2 pb-[calc(6px+env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl backdrop-saturate-150">
         {NAV.map(({ href, label, Icon }) => {
           const on = isActive(path, href);
           return (
@@ -59,7 +59,7 @@ export function BottomNav() {
               key={href}
               href={href}
               aria-current={on ? "page" : undefined}
-              className={cx("t-nav relative flex min-h-[58px] flex-1 flex-col items-center justify-center gap-0.5 transition-colors", on ? "font-semibold text-orange-strong" : "text-muted-ink hover:text-green")}
+              className={cx("t-nav relative flex min-h-[52px] max-w-24 flex-1 flex-col items-center justify-center gap-0.5 transition-colors", on ? "font-semibold text-orange-strong" : "text-muted-ink hover:text-green")}
             >
               <span aria-hidden className={cx("grid h-8 w-12 place-items-center rounded-full transition-colors", on ? "tile-orange" : "")}>
                 <Icon className={cx("size-[21px]", on ? "text-orange-strong" : "text-muted")} strokeWidth={on ? 2 : 1.75} aria-hidden />
