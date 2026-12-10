@@ -282,5 +282,5 @@ select {
 /* Splash: green blended into white */
 .splash-wash { background: radial-gradient(90% 60% at 85% 35%, #5fa586 0%, #a9d3bd 42%, rgba(255,255,255,0) 100%), linear-gradient(180deg, #dcebdd 0%, #ffffff 100%); }
 @keyframes photo-in { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
-.splash-photo { -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); animation: photo-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.splash-photo { -webkit-mask-image: linear-gradient(to bottom, #000 66%, transparent 88%); mask-image: linear-gradient(to bottom, #000 66%, transparent 88%); animation: photo-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @media (prefers-reduced-motion: reduce) { .splash-photo { animation: none; } }
