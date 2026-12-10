@@ -253,17 +253,15 @@ function Splash({ onDone }: { onDone: () => void }) {
     <button
       onClick={onDone}
       aria-label="Welcome to Foodie. Tap to continue"
-      className="relative flex min-h-dvh w-full cursor-default flex-col items-start overflow-hidden bg-green px-7 pt-[calc(env(safe-area-inset-top)+72px)] text-left"
+      className="flex min-h-dvh w-full cursor-default flex-col bg-green text-center"
     >
-      <div aria-hidden className="absolute inset-x-0 bottom-0 h-[70dvh] max-h-[640px]">
-        <span className="slab slab-c" />
-        <span className="slab slab-b" />
-        <span className="slab slab-a" />
-      </div>
-      <span aria-hidden className="pointer-events-none absolute inset-0 z-[5] bg-[radial-gradient(120%_80%_at_100%_100%,rgba(255,113,56,0.35),transparent_60%)] mix-blend-soft-light" />
-      <FoodieLogo className="relative z-10 text-[52px]" />
-      <span className="animate-page relative z-10 mt-5 max-w-[190px] font-[family-name:var(--font-body)] text-[13px] font-medium leading-relaxed tracking-[0.05em] text-peach">Welcome back, we gat you covered</span>
-      <Image src="/brand/foodie-girl-cut.webp" alt="" width={366} height={450} priority className="sticker absolute -right-6 bottom-0 z-[3] h-[56dvh] max-h-[560px] w-auto max-w-none" />
+      <span className="splash-clip relative block h-[66dvh] w-full overflow-hidden rounded-b-[44px]">
+        <Image src="/brand/foodie-photo.webp" alt="" fill priority sizes="(max-width: 480px) 100vw, 480px" className="object-cover object-[75%_30%]" />
+      </span>
+      <span className="flex flex-1 flex-col items-center justify-center px-8 pb-[env(safe-area-inset-bottom)]">
+        <FoodieLogo className="text-[48px]" />
+        <span className="animate-page mt-4 font-[family-name:var(--font-body)] text-[13px] font-medium tracking-[0.05em] text-peach">Welcome back, we gat you covered</span>
+      </span>
     </button>
   );
 }
