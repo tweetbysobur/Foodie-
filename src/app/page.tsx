@@ -13,7 +13,7 @@ import { useCatalog } from "@/store/catalog";
 import { useToast } from "@/store/toast";
 import { AddressSheet } from "@/components/shell";
 import { FoodCard, FoodCardSkeleton } from "@/components/food";
-import { Avatar, Empty, ErrorState, FoodImage, cx } from "@/components/ui";
+import { Avatar, Empty, IconTile, ErrorState, FoodImage, cx } from "@/components/ui";
 
 export default function HomePage() {
   const { state, dispatch, address } = useStore();
@@ -69,17 +69,15 @@ export default function HomePage() {
           className="flex min-w-0 flex-1 items-center gap-3 rounded-[18px] bg-surface py-2.5 pl-2.5 pr-4 text-left shadow-soft transition-shadow hover:shadow-float"
           aria-label={`Deliver to ${address?.label ?? "home"}, ${address?.area}, ${address?.city}. Change address`}
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-peach text-orange-strong">
-            <MapPin className="size-[18px]" aria-hidden />
-          </span>
+          <IconTile icon={MapPin} tone="orange" size={42} />
           <span className="min-w-0 flex-1">
             <span className="block text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted-ink">Deliver to · {address?.label ?? "Home"}</span>
             <span className="block truncate text-[15px] font-bold text-ink">{address ? `${address.area}, ${address.city}` : "Add an address"}</span>
           </span>
-          <ChevronDown className="size-[18px] shrink-0 text-muted" aria-hidden />
+          <ChevronDown className="size-[18px] shrink-0 text-muted" strokeWidth={1.75} aria-hidden />
         </button>
-        <Link href="/search" aria-label="Search food and vendors" className="grid w-[60px] shrink-0 place-items-center rounded-[18px] bg-surface text-ink shadow-soft transition-shadow hover:shadow-float">
-          <Search className="size-[21px]" aria-hidden />
+        <Link href="/search" aria-label="Search food and vendors" className="grid w-[60px] shrink-0 place-items-center rounded-[18px] bg-surface text-green shadow-soft transition-shadow hover:shadow-float">
+          <Search className="size-[21px]" strokeWidth={1.75} aria-hidden />
         </Link>
       </div>
 

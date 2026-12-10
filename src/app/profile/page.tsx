@@ -9,7 +9,7 @@ import { useStore } from "@/store/app-store";
 import { useCatalog } from "@/store/catalog";
 import { useToast } from "@/store/toast";
 import { AddressSheet, formatAddress, validPhone } from "@/components/shell";
-import { Avatar, Button, Field, PageHeader, Sheet, TextInput, cx } from "@/components/ui";
+import { Avatar, Button, IconTile, Field, PageHeader, Sheet, TextInput, cx } from "@/components/ui";
 
 /** Shrinks a chosen photo to 256px so it fits in local storage. */
 function toAvatar(file: File): Promise<string> {
@@ -29,7 +29,7 @@ function toAvatar(file: File): Promise<string> {
   });
 }
 
-const rowBase = "flex min-h-[58px] w-full items-center gap-3.5 px-4 text-left transition-colors";
+const rowBase = "flex min-h-[62px] w-full items-center gap-3.5 px-3.5 text-left transition-colors";
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -43,10 +43,10 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 function Row({ icon: Icon, label, value, onClick, href, soon }: { icon: typeof Mail; label: string; value?: string; onClick?: () => void; href?: string; soon?: boolean }) {
   const inner = (
     <>
-      <Icon className={cx("size-5 shrink-0", soon ? "text-muted" : "text-green")} aria-hidden />
+      <IconTile icon={Icon} tone={soon ? "quiet" : "green"} size={36} />
       <span className={cx("t-body min-w-0 flex-1 text-[15px]", soon ? "text-muted-ink" : "text-ink")}>{label}</span>
       {value && <span className="t-support max-w-[45%] truncate text-muted-ink">{value}</span>}
-      {soon ? <span className="t-support font-medium text-muted-ink">Soon</span> : <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />}
+      {soon ? <span className="t-support font-medium text-muted-ink">Soon</span> : <ChevronRight className="size-[18px] shrink-0 text-muted" strokeWidth={1.75} aria-hidden />}
     </>
   );
   if (soon)
@@ -123,7 +123,7 @@ export default function ProfilePage() {
       <Group title="Saved addresses">
         {state.addresses.map((a) => (
           <button key={a.id} onClick={() => setSheet("address")} className={cx(rowBase, "hover:bg-cream")}>
-            <MapPin className="size-5 shrink-0 text-green" aria-hidden />
+            <IconTile icon={MapPin} tone="orange" size={36} />
             <span className="min-w-0 flex-1">
               <span className="t-body block text-[15px] text-ink">
                 {a.label}
@@ -131,7 +131,7 @@ export default function ProfilePage() {
               </span>
               <span className="t-support block truncate text-muted-ink">{formatAddress(a)}</span>
             </span>
-            <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
+            <ChevronRight className="size-[18px] shrink-0 text-muted" strokeWidth={1.75} aria-hidden />
           </button>
         ))}
         <button onClick={() => setSheet("address")} className={cx(rowBase, "t-button text-green hover:bg-cream")}>

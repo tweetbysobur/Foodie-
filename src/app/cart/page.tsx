@@ -10,7 +10,7 @@ import type { CartLine } from "@/lib/types";
 import { useStore } from "@/store/app-store";
 import { useCatalog } from "@/store/catalog";
 import { useToast } from "@/store/toast";
-import { Button, Empty, ErrorState, FoodImage, PageHeader, Sheet, Skeleton, Stepper, inputClass } from "@/components/ui";
+import { Button, Empty, ErrorState, FoodImage, IconTile, PageHeader, Sheet, Skeleton, Stepper, inputClass } from "@/components/ui";
 import { Summary } from "@/components/summary";
 
 export default function CartPage() {
@@ -74,7 +74,7 @@ export default function CartPage() {
               return (
                 <section key={vendorId} aria-label={`From ${vendor?.name}`} className="overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-soft">
                   <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-                    <Store className="size-5 shrink-0 text-green" aria-hidden />
+                    <IconTile icon={Store} tone="orange" size={36} />
                     <div className="min-w-0 flex-1">
                       <h2 className="t-card truncate text-ink">{vendor?.name}</h2>
                       <p className="t-support text-muted-ink">

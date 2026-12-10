@@ -59,10 +59,11 @@ export function BottomNav() {
               key={href}
               href={href}
               aria-current={on ? "page" : undefined}
-              className={cx("t-nav relative flex min-h-[54px] flex-1 flex-col items-center justify-center gap-1 transition-colors", on ? "font-semibold text-orange-strong" : "text-muted-ink hover:text-green")}
+              className={cx("t-nav relative flex min-h-[58px] flex-1 flex-col items-center justify-center gap-0.5 transition-colors", on ? "font-semibold text-orange-strong" : "text-muted-ink hover:text-green")}
             >
-              <span aria-hidden className={cx("absolute top-0.5 size-1 rounded-full", on ? "bg-orange" : "bg-transparent")} />
-              <Icon className={cx("size-[22px]", on ? "text-orange" : "text-muted")} fill={on && label !== "Search" ? "currentColor" : "none"} strokeWidth={on ? 2 : 1.7} aria-hidden />
+              <span aria-hidden className={cx("grid h-8 w-12 place-items-center rounded-full transition-colors", on ? "tile-orange" : "")}>
+                <Icon className={cx("size-[21px]", on ? "text-orange-strong" : "text-muted")} strokeWidth={on ? 2 : 1.75} aria-hidden />
+              </span>
               {label}
             </Link>
           );

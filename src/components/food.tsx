@@ -65,7 +65,7 @@ export function FoodCard({ item, priority, className, showBadge = true }: { item
             photo={item.photo}
             priority={priority}
             sizes="(min-width: 1024px) 240px, (min-width: 768px) 30vw, 150px"
-            className="aspect-[4/3] rounded-[16px] [&_img]:transition-transform [&_img]:duration-300 group-hover:[&_img]:scale-[1.04]"
+            className="aspect-[4/3] rounded-[18px] shadow-soft [&_img]:transition-transform [&_img]:duration-300 group-hover:[&_img]:scale-[1.04]"
           />
           {showBadge && item.bestSeller && (
             <span className="absolute left-2 top-2">

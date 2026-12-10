@@ -1,5 +1,6 @@
 "use client";
 
+import type { LucideIcon } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { ArrowLeft, Check, Heart, LoaderCircle, Minus, Plus, RefreshCw, X } from "lucide-react";
@@ -332,3 +333,12 @@ export function TextInput({ id, error, ...rest }: ComponentProps<"input"> & { id
 }
 
 export const defaultOptions = (item: MenuItem) => item.options.filter((g) => g.type === "single").map((g) => g.choices[0].id);
+
+/** A tinted, raised tile that holds one icon. Same icon weight everywhere. */
+export function IconTile({ icon: Icon, tone = "green", size = 36, className }: { icon: LucideIcon; tone?: "green" | "orange" | "quiet"; size?: number; className?: string }) {
+  return (
+    <span aria-hidden className={cx("grid shrink-0 place-items-center", `tile-${tone}`, className)} style={{ width: size, height: size, borderRadius: Math.round(size * 0.32) }}>
+      <Icon style={{ width: Math.round(size * 0.5), height: Math.round(size * 0.5) }} strokeWidth={1.75} />
+    </span>
+  );
+}
