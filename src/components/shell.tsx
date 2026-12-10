@@ -253,11 +253,13 @@ function Splash({ onDone }: { onDone: () => void }) {
     <button
       onClick={onDone}
       aria-label="Welcome to Foodie. Tap to continue"
-      className="flex min-h-dvh w-full cursor-default flex-col items-center justify-center bg-green px-8 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-center"
+      className="relative flex min-h-dvh w-full cursor-default flex-col items-start overflow-hidden bg-green px-7 pt-[calc(env(safe-area-inset-top)+72px)] text-left"
     >
-      <Image src="/brand/foodie-girl.webp" alt="" width={366} height={450} priority className="sticker max-h-[46dvh] w-auto" />
-      <FoodieLogo className="mt-7 text-[46px]" />
-      <span className="animate-page mt-4 font-[family-name:var(--font-body)] text-[13px] font-medium tracking-[0.05em] text-peach">Welcome back, we gat you covered</span>
+      <span aria-hidden className="splash-sun absolute -right-[38%] bottom-[2%] size-[120vw] max-h-[620px] max-w-[620px] rounded-full bg-orange" />
+      <span aria-hidden className="splash-ring absolute -right-[46%] bottom-[-6%] size-[140vw] max-h-[720px] max-w-[720px] rounded-full border border-peach/25" />
+      <FoodieLogo className="relative z-10 text-[52px]" />
+      <span className="animate-page relative z-10 mt-5 max-w-[190px] font-[family-name:var(--font-body)] text-[13px] font-medium leading-relaxed tracking-[0.05em] text-peach">Welcome back, we gat you covered</span>
+      <Image src="/brand/foodie-girl.webp" alt="" width={366} height={450} priority className="sticker absolute -right-5 bottom-0 z-0 h-[58dvh] max-h-[560px] w-auto max-w-none" />
     </button>
   );
 }
