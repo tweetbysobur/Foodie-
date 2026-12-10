@@ -255,10 +255,9 @@ function Splash({ onDone }: { onDone: () => void }) {
       aria-label="Welcome to Foodie. Tap to continue"
       className="flex min-h-dvh w-full cursor-default flex-col items-center justify-center bg-green px-8 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-center"
     >
-      <Image src="/brand/foodie-mark-ongreen.webp" alt="" width={120} height={120} priority className="animate-pop" />
-      <FoodieLogo className="mt-6 text-[60px]" />
-      <span className="animate-page mt-8 text-[26px] font-extrabold leading-none tracking-[-0.02em] text-white">Welcome</span>
-      <span className="animate-page mt-3 text-[19px] font-medium leading-snug text-peach">Foodie gat you covered</span>
+      <Image src="/brand/foodie-girl.webp" alt="" width={366} height={450} priority className="sticker max-h-[46dvh] w-auto" />
+      <FoodieLogo className="mt-7 text-[46px]" />
+      <span className="animate-page mt-4 font-[family-name:var(--font-body)] text-[13px] font-medium tracking-[0.05em] text-peach">Welcome back, we gat you covered</span>
     </button>
   );
 }
