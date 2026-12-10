@@ -9,7 +9,7 @@ import { useStore } from "@/store/app-store";
 import { useCatalog } from "@/store/catalog";
 import { useToast } from "@/store/toast";
 import { AddressSheet, formatAddress, validPhone } from "@/components/shell";
-import { Button, Field, PageHeader, Sheet, TextInput, cx } from "@/components/ui";
+import { Avatar, Button, Field, PageHeader, Sheet, TextInput, cx } from "@/components/ui";
 
 /** Shrinks a chosen photo to 256px so it fits in local storage. */
 function toAvatar(file: File): Promise<string> {
@@ -82,8 +82,8 @@ export default function ProfilePage() {
       <PageHeader title="Profile" back={false} />
 
       <section className="flex items-center gap-4">
-        <div aria-hidden className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-green text-[30px] font-extrabold text-white ring-4 ring-surface shadow-soft">
-          {p.photo ? <Image src={p.photo} alt="" fill sizes="80px" className="object-cover" unoptimized /> : p.name[0]?.toUpperCase()}
+        <div aria-hidden className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-full ring-4 ring-surface shadow-soft">
+          <Avatar src={p.photo} size={80} />
         </div>
         <input
           ref={file}

@@ -11,7 +11,7 @@ import type { Address } from "@/lib/types";
 import { newId, useStore } from "@/store/app-store";
 import { useCatalog } from "@/store/catalog";
 import { useToast } from "@/store/toast";
-import { Button, Field, Logo, Sheet, TextInput, Wordmark, cx } from "./ui";
+import { Button, Field, FoodieLogo, Logo, Sheet, TextInput, Wordmark, cx } from "./ui";
 
 const NAV = [
   { href: "/", label: "Home", Icon: House },
@@ -246,7 +246,7 @@ export function AddressSheet({ onClose }: { onClose: () => void }) {
 function Splash({ onDone }: { onDone: () => void }) {
   // Moves on by itself after a short beat; a tap skips it.
   useEffect(() => {
-    const t = setTimeout(onDone, 2600);
+    const t = setTimeout(onDone, 3400);
     return () => clearTimeout(t);
   }, [onDone]);
   return (
@@ -255,8 +255,9 @@ function Splash({ onDone }: { onDone: () => void }) {
       aria-label="Welcome to Foodie. Tap to continue"
       className="flex min-h-dvh w-full cursor-default flex-col items-center justify-center bg-green px-8 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-center"
     >
-      <Image src="/brand/foodie-mark-ongreen.webp" alt="" width={148} height={148} priority className="animate-pop" />
-      <span className="animate-page mt-7 text-[44px] font-extrabold leading-none tracking-[-0.025em] text-white">Welcome</span>
+      <Image src="/brand/foodie-mark-ongreen.webp" alt="" width={120} height={120} priority className="animate-pop" />
+      <FoodieLogo className="mt-6 text-[60px]" />
+      <span className="animate-page mt-8 text-[26px] font-extrabold leading-none tracking-[-0.02em] text-white">Welcome</span>
       <span className="animate-page mt-3 text-[19px] font-medium leading-snug text-peach">Foodie gat you covered</span>
     </button>
   );

@@ -269,3 +269,12 @@ select {
   background: var(--color-peach);
   color: var(--color-ink);
 }
+
+/* Animated FOODIE wordmark */
+@keyframes logo-letter { from { opacity: 0; transform: translateY(0.45em) scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes logo-plate { 0% { opacity: 0; transform: scale(0.2) rotate(-200deg); } 70% { transform: scale(1.12) rotate(8deg); } 100% { opacity: 1; transform: none; } }
+@keyframes logo-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.logo-letter { display: inline-block; opacity: 0; animation: logo-letter 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; animation-delay: calc(var(--i) * 70ms + 150ms); }
+.logo-plate { display: inline-block; opacity: 0; animation: logo-plate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; animation-delay: 0.45s; }
+.logo-rule { transform-origin: left; transform: scaleX(0); animation: logo-rule 0.6s ease-out forwards; animation-delay: 0.95s; }
+@media (prefers-reduced-motion: reduce) { .logo-letter, .logo-plate, .logo-rule { animation: none; opacity: 1; transform: none; } }

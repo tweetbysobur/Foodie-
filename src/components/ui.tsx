@@ -16,6 +16,51 @@ export function Wordmark({ className }: { className?: string }) {
   return <span className={cx("font-[family-name:var(--font-wordmark)] font-black tracking-tight text-green", className)}>Foodie</span>;
 }
 
+/** Animated FOODIE wordmark in Geist. The second O is an orange plate ring. */
+export function FoodieLogo({ className, tone = "light" }: { className?: string; tone?: "light" | "dark" }) {
+  const ink = tone === "light" ? "text-white" : "text-green";
+  const letters = ["F", "O", "O", "D", "I", "E"];
+  return (
+    <span role="img" aria-label="Foodie" className={cx("inline-flex flex-col items-start font-[family-name:var(--font-wordmark)] font-black leading-none tracking-[-0.04em]", ink, className)}>
+      <span aria-hidden className="inline-flex items-center">
+        {letters.map((l, i) =>
+          i === 2 ? (
+            <span key={i} className="logo-plate mx-[0.02em] grid size-[0.74em] place-items-center rounded-full border-[0.17em] border-orange" style={{ ["--i" as string]: i }}>
+              <span className="size-[0.16em] rounded-full bg-orange" />
+            </span>
+          ) : (
+            <span key={i} className="logo-letter" style={{ ["--i" as string]: i }}>{l}</span>
+          ),
+        )}
+      </span>
+      <span aria-hidden className="logo-rule mt-[0.14em] h-[0.07em] w-full rounded-full bg-orange" />
+    </span>
+  );
+}
+
+/** Illustrated default avatar. */
+export function Avatar({ src, size = 44, className }: { src?: string | null; size?: number; className?: string }) {
+  if (src) {
+    return (
+      <span className={cx("relative block shrink-0 overflow-hidden rounded-full", className)} style={{ width: size, height: size }}>
+        <Image src={src} alt="" fill sizes={`${size}px`} className="object-cover" unoptimized />
+      </span>
+    );
+  }
+  return (
+    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden className={cx("shrink-0 rounded-full", className)}>
+      <rect width="64" height="64" fill="#FFE3D2" />
+      <path d="M8 64c2-14 12-20 24-20s22 6 24 20z" fill="#205C46" />
+      <path d="M26 44h12v6c0 3-3 5-6 5s-6-2-6-5z" fill="#9A5B3A" />
+      <ellipse cx="32" cy="30" rx="11" ry="12.5" fill="#B87049" />
+      <path d="M20.5 29c-1-10 5-16 12-16s13 5 11 16c-2-5-5-8-11-8s-9 3-12 8z" fill="#4A2C1D" />
+      <circle cx="27.5" cy="31" r="1.3" fill="#4A2C1D" />
+      <circle cx="36.5" cy="31" r="1.3" fill="#4A2C1D" />
+      <path d="M28 37c2.5 2.2 5.5 2.2 8 0" stroke="#4A2C1D" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function Logo({ size = 36, withWord = true }: { size?: number; withWord?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2">

@@ -13,7 +13,7 @@ import { useCatalog } from "@/store/catalog";
 import { useToast } from "@/store/toast";
 import { AddressSheet } from "@/components/shell";
 import { FoodCard, FoodCardSkeleton } from "@/components/food";
-import { Empty, ErrorState, FoodImage, cx } from "@/components/ui";
+import { Avatar, Empty, ErrorState, FoodImage, cx } from "@/components/ui";
 
 export default function HomePage() {
   const { state, dispatch, address } = useStore();
@@ -56,9 +56,9 @@ export default function HomePage() {
         <Link
           href="/profile"
           aria-label="Your profile"
-          className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-green text-[16px] font-semibold text-white shadow-soft md:hidden"
+          className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-full shadow-soft md:hidden"
         >
-          {state.profile?.photo ? <Image src={state.profile.photo} alt="" fill sizes="44px" className="object-cover" unoptimized /> : first[0]?.toUpperCase()}
+          <Avatar src={state.profile?.photo} size={44} />
         </Link>
       </header>
 
