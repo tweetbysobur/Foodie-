@@ -74,7 +74,7 @@ export default function HomePage() {
         <h1 className="text-[34px] font-bold leading-[1.05] tracking-[-0.04em] text-ink md:text-[44px]">
           What are you craving{first ? `, ${first}` : ""}?
         </h1>
-        <Link href="/search" aria-label="Search food and vendors" className="flex h-[54px] items-center gap-3 rounded-full bg-tint px-5 text-[15px] text-muted-ink active:bg-sage">
+        <Link href="/search" aria-label="Search food and vendors" className="flex h-[54px] items-center gap-3 rounded-full bg-tint px-5 font-[family-name:var(--font-body)] text-[15px] text-muted-ink active:bg-sage">
           <Search className="size-5 text-green" strokeWidth={2} aria-hidden />
           Search dishes or kitchens
         </Link>
