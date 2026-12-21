@@ -16,7 +16,7 @@ export function Summary({
   className?: string;
 }) {
   return (
-    <dl className={cx("flex flex-col gap-2.5 rounded-[var(--radius-card)] bg-surface p-5 shadow-soft", className)}>
+    <dl className={cx("flex flex-col gap-2.5 rounded-[var(--radius-card)] bg-tint p-5", className)}>
       <div className="t-body flex justify-between gap-4 text-[15px]">
         <dt className="text-muted-ink">Food subtotal</dt>
         <dd className="tabular text-ink">{naira(totals.subtotal)}</dd>

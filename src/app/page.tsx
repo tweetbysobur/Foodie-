@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown, MapPin, RotateCw, Search } from "lucide-react";
+import { Check, ChevronDown, RotateCw, Search, ShoppingBag } from "lucide-react";
 import { BANNER_CODE, checkPromo } from "@/lib/promo";
 import { naira } from "@/lib/format";
 import type { CategoryId, OrderLine } from "@/lib/types";
@@ -12,8 +12,8 @@ import { useStore } from "@/store/app-store";
 import { useCatalog } from "@/store/catalog";
 import { useToast } from "@/store/toast";
 import { AddressSheet } from "@/components/shell";
-import { FoodCard, FoodCardSkeleton } from "@/components/food";
-import { Avatar, Empty, IconTile, ErrorState, FoodImage, cx } from "@/components/ui";
+import { FoodCard, FoodCardSkeleton, VendorCard } from "@/components/food";
+import { Avatar, Empty, ErrorState, Plate, PlateTile, cx } from "@/components/ui";
 
 export default function HomePage() {
   const { state, dispatch, address } = useStore();
@@ -40,99 +40,82 @@ export default function HomePage() {
     return [...seen.values()];
   }, [state.orders]);
 
+  const count = state.cart.reduce((n, l) => n + l.qty, 0);
   const promoOk = checkPromo(BANNER_CODE, state.orders.length).ok;
   const promoApplied = state.promoCode === BANNER_CODE;
   const promoPhoto = catalog.items.get("jollof-rice-chicken")?.photo;
   const catLabel = ready?.categories.find((c) => c.id === cat)?.label;
 
   return (
-    <main className="pb-nav flex flex-col gap-6 pt-[calc(env(safe-area-inset-top)+14px)] md:gap-8 md:pt-10">
-      {/* Greeting */}
-      <header className="flex items-center justify-between gap-4 px-5 md:px-0">
-        <div className="min-w-0">
-          <p className="t-label text-orange-strong">Hey, {first} 👋</p>
-          <h1 className="t-display mt-0.5 text-ink md:text-[32px]">What are you craving?</h1>
-        </div>
-        <Link
-          href="/profile"
-          aria-label="Your profile"
-          className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-full shadow-soft md:hidden"
-        >
+    <main className="pb-nav flex flex-col gap-5 pt-[calc(env(safe-area-inset-top)+12px)] md:gap-8 md:pt-10">
+      {/* Who, where to, cart */}
+      <header className="flex items-center gap-3 px-5 md:hidden">
+        <Link href="/profile" aria-label="Your profile" className="shrink-0 rounded-full">
           <Avatar src={state.profile?.photo} size={44} />
+        </Link>
+        <button
+          onClick={() => setAddrOpen(true)}
+          className="min-w-0 flex-1 text-left active:opacity-60"
+          aria-label={`Deliver to ${address?.label ?? "home"}, ${address?.area}, ${address?.city}. Change address`}
+        >
+          <span className="t-support block text-muted-ink">Deliver to</span>
+          <span className="flex items-center gap-1 text-[15px] font-semibold text-ink">
+            <span className="truncate">{address ? `${address.area}, ${address.city}` : "Add an address"}</span>
+            <ChevronDown className="size-4 shrink-0" strokeWidth={2.25} aria-hidden />
+          </span>
+        </button>
+        <Link href="/cart" aria-label={count ? `Cart, ${count} ${count === 1 ? "item" : "items"}` : "Cart, empty"} className="relative grid size-11 shrink-0 place-items-center rounded-full bg-tint text-green">
+          <ShoppingBag className="size-5" aria-hidden />
+          {count > 0 && <span className="tabular absolute -right-0.5 -top-0.5 grid size-5 place-items-center rounded-full bg-orange-strong text-[11px] font-bold text-white ring-2 ring-surface">{count}</span>}
         </Link>
       </header>
 
-      {/* Location and search */}
-      <div className="-mt-2 flex flex-col gap-3 px-5 md:max-w-xl md:px-0">
-        <button
-          onClick={() => setAddrOpen(true)}
-          className="flex w-fit max-w-full items-center gap-1.5 text-left active:opacity-60"
-          aria-label={`Deliver to ${address?.label ?? "home"}, ${address?.area}, ${address?.city}. Change address`}
-        >
-          <MapPin className="size-[17px] shrink-0 text-orange-strong" strokeWidth={2} aria-hidden />
-          <span className="truncate text-[14.5px] font-semibold text-ink">{address ? `${address.area}, ${address.city}` : "Add an address"}</span>
-          <ChevronDown className="size-4 shrink-0 text-muted-ink" strokeWidth={2} aria-hidden />
-        </button>
-        <Link href="/search" aria-label="Search food and vendors" className="flex h-12 items-center gap-2.5 rounded-full bg-sage/70 px-4 text-[15px] text-muted-ink active:bg-sage">
-          <Search className="size-[19px] text-green" strokeWidth={2} aria-hidden />
-          Search food or vendors
+      <div className="flex flex-col gap-4 px-5 pt-1 md:max-w-xl md:px-0">
+        <h1 className="text-[34px] font-bold leading-[1.05] tracking-[-0.04em] text-ink md:text-[44px]">
+          What are you craving{first ? `, ${first}` : ""}?
+        </h1>
+        <Link href="/search" aria-label="Search food and vendors" className="flex h-[54px] items-center gap-3 rounded-full bg-tint px-5 text-[15px] text-muted-ink active:bg-sage">
+          <Search className="size-5 text-green" strokeWidth={2} aria-hidden />
+          Search dishes or kitchens
         </Link>
       </div>
 
-      {/* Categories */}
-      <div className="no-scrollbar -mt-2 flex gap-2 overflow-x-auto px-5 pb-1 md:flex-wrap md:px-0" role="group" aria-label="Food categories">
-        {(["all", ...(ready?.categories.map((c) => c.id) ?? [])] as (CategoryId | "all")[]).map((id) => {
-          const on = cat === id;
+      {/* Categories, each shown by one of its own dishes */}
+      <div className="no-scrollbar flex gap-1 overflow-x-auto px-3 md:flex-wrap md:px-0" role="group" aria-label="Food categories">
+        {(ready?.categories ?? []).map((c) => {
+          const on = cat === c.id;
+          const dish = ready!.menu.find((m) => m.category === c.id && m.bestSeller) ?? ready!.menu.find((m) => m.category === c.id);
           return (
-            <button
-              key={id}
-              onClick={() => setCat(id)}
-              aria-pressed={on}
-              className={cx(
-                "h-[34px] shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors duration-200",
-                on ? "bg-orange-strong text-white" : "bg-surface text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-peach/60",
-              )}
-            >
-              {id === "all" ? "All" : ready?.categories.find((c) => c.id === id)?.label}
+            <button key={c.id} onClick={() => setCat(on ? "all" : c.id)} aria-pressed={on} className={cx("flex w-[84px] shrink-0 flex-col items-center gap-1 rounded-[24px] pb-3 pt-2 transition-colors duration-200", on ? "bg-green text-white" : "text-ink hover:bg-tint")}>
+              {dish && <Plate photo={dish.photo} sizes="68px" decorative className="size-[68px]" />}
+              <span className="whitespace-nowrap text-[13px] font-medium">{c.label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* First-order promo: warm dark banner, photo blending in from the right */}
+      {/* First-order promo: the plate runs off the card */}
       {promoOk && cat === "all" && (
-        <div className="px-5 md:px-0">
+        <div className="px-5 pt-3 md:px-0">
           <button
             onClick={() => {
               if (promoApplied) return router.push("/cart");
               dispatch({ type: "setPromo", code: BANNER_CODE });
               toast(`${BANNER_CODE} applied. 10% off at checkout`);
             }}
-            className="relative isolate flex h-[148px] w-full overflow-hidden rounded-[20px] bg-promo text-left md:h-[220px]"
+            className="relative isolate flex h-[148px] w-full rounded-[32px] bg-green text-left transition-transform active:scale-[0.985] md:h-[240px]"
             aria-label={promoApplied ? `${BANNER_CODE} applied. Go to cart` : `10% off your first order. Use code ${BANNER_CODE}. Tap to apply`}
           >
-            {promoPhoto && (
-              <span aria-hidden className="absolute inset-y-0 right-0 -z-10 w-[64%]">
-                <FoodImage photo={promoPhoto} sizes="(min-width: 768px) 600px, 260px" priority className="size-full" />
-                <span className="absolute inset-0 bg-gradient-to-r from-[#3b2419] via-[#3b2419]/55 to-[#3b2419]/0" />
-              </span>
-            )}
-            <span className="flex max-w-[62%] flex-col justify-center gap-1.5 px-4 md:max-w-[50%] md:px-8">
-              <span className="w-fit rounded-full bg-orange-strong px-2.5 py-[3px] text-[10px] font-bold uppercase tracking-[0.08em] text-white">10% off</span>
-              <span className="text-[19px] font-bold leading-[1.15] text-white md:text-[28px]">
-                Your first order,
-                <br />
-                on us
-              </span>
-              <span className="text-[11.5px] text-white/85 md:text-[14px]">
+            {promoPhoto && <Plate photo={promoPhoto} sizes="(min-width: 768px) 340px, 240px" priority decorative className="absolute -bottom-3 -right-2 w-[196px] max-w-none md:-bottom-4 md:right-4 md:w-[300px]" />}
+            <span className="flex max-w-[58%] flex-col items-start justify-between p-5 md:p-9">
+              <span className="text-[25px] font-bold leading-[1.05] tracking-[-0.035em] text-white md:text-[40px]">10% off your first order</span>
+              <span className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 text-[13px] font-semibold text-green">
                 {promoApplied ? (
-                  <span className="inline-flex items-center gap-1">
-                    <Check className="size-3.5" strokeWidth={3} aria-hidden /> {BANNER_CODE} applied
-                  </span>
-                ) : (
                   <>
-                    Use code <span className="font-bold text-white">{BANNER_CODE}</span> at checkout
+                    <Check className="size-4" strokeWidth={2.5} aria-hidden /> {BANNER_CODE} applied
                   </>
+                ) : (
+                  <>Use code {BANNER_CODE}</>
                 )}
               </span>
             </span>
@@ -141,12 +124,12 @@ export default function HomePage() {
       )}
 
       {/* Best sellers or the chosen category */}
-      <section aria-labelledby="dishes-h" aria-busy={catalog.state.status === "loading"} className="flex flex-col gap-3">
+      <section aria-labelledby="dishes-h" aria-busy={catalog.state.status === "loading"} className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between px-5 md:px-0">
           <h2 id="dishes-h" className="t-section text-ink">
-            {cat === "all" ? "Best sellers near you" : catLabel}
+            {cat === "all" ? "Best sellers" : catLabel}
           </h2>
-          <Link href="/search" className="text-[13px] font-semibold text-orange-strong">
+          <Link href="/search" className="text-[14px] font-semibold text-green">
             See all
           </Link>
         </div>
@@ -157,7 +140,7 @@ export default function HomePage() {
         ) : catalog.state.status === "loading" ? (
           <div className="no-scrollbar flex gap-3 overflow-hidden px-5 md:grid md:grid-cols-4 md:px-0">
             {[0, 1, 2, 3].map((i) => (
-              <FoodCardSkeleton key={i} className="w-[138px] shrink-0 md:w-auto" />
+              <FoodCardSkeleton key={i} className="w-[172px] shrink-0 md:w-auto" />
             ))}
           </div>
         ) : shown.length === 0 ? (
@@ -167,44 +150,34 @@ export default function HomePage() {
         ) : (
           <div className="no-scrollbar flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 md:grid md:grid-cols-4 md:gap-5 md:overflow-visible md:px-0 lg:grid-cols-5">
             {shown.map((m, i) => (
-              <FoodCard key={m.id} item={m} priority={i < 3} className="w-[176px] shrink-0 snap-start md:w-auto" />
+              <FoodCard key={m.id} item={m} priority={i < 3} className="w-[172px] shrink-0 snap-start md:w-auto" />
             ))}
           </div>
         )}
       </section>
 
-      {/* Order again */}
-      <section aria-labelledby="again-h" className="flex flex-col gap-3">
-        <h2 id="again-h" className="t-section px-5 text-ink md:px-0">
-          Order again
-        </h2>
-        {again.length === 0 ? (
-          <div className="px-5 md:px-0">
-            <div className="rounded-[18px] bg-surface p-4 shadow-soft">
-              <p className="text-[15px] font-semibold text-ink">Nothing here yet</p>
-              <p className="mt-0.5 text-[13px] text-muted-ink">Dishes you order show up here, ready to reorder in one tap.</p>
-            </div>
-          </div>
-        ) : (
-          <div className="no-scrollbar flex snap-x gap-3 overflow-x-auto px-5 pb-2 md:grid md:grid-cols-3 md:overflow-visible md:px-0 lg:grid-cols-4">
-            {again.map(({ line, total }) => {
+      {/* Order again: only once there is something to order again */}
+      {again.length > 0 && (
+        <section aria-labelledby="again-h" className="flex flex-col gap-4 px-5 md:px-0">
+          <h2 id="again-h" className="t-section text-ink">
+            Order again
+          </h2>
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {again.slice(0, 4).map(({ line, total }) => {
               const item = catalog.items.get(line.itemId);
               if (!item) return null;
-              const vendor = catalog.vendors.get(line.vendorId);
               return (
-                <article key={line.itemId} className="flex w-[168px] shrink-0 snap-start flex-col gap-2.5 rounded-[18px] bg-surface p-3 shadow-soft md:w-auto">
-                  <div className="flex items-center gap-2.5">
-                    <FoodImage photo={item.photo} sizes="44px" className="size-11 shrink-0 rounded-[12px]" />
-                    <div className="min-w-0">
-                      <p className="truncate text-[14px] font-bold text-ink">{vendor?.name}</p>
-                      <p className="text-[12px] text-muted-ink">
-                        {line.qty} {line.qty === 1 ? "item" : "items"} · <span className="tabular-nums">{naira(total)}</span>
-                      </p>
-                    </div>
-                  </div>
-                  <p className="truncate text-[12.5px] text-muted-ink">{item.name}</p>
+                <li key={line.itemId} className="flex min-w-0 items-center gap-4">
+                  <PlateTile photo={item.photo} size={76} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-semibold text-ink">{item.name}</span>
+                    <span className="t-support block truncate text-muted-ink">
+                      {line.qty > 1 && `${line.qty}x · `}
+                      <span className="tabular">{naira(total)}</span> · {catalog.vendors.get(line.vendorId)?.name}
+                    </span>
+                  </span>
                   <button
-                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-cream text-[13px] font-semibold text-ink transition-colors hover:bg-peach active:scale-[0.98]"
+                    className="grid size-10 shrink-0 place-items-center rounded-full bg-tint text-green transition-colors hover:bg-sage active:scale-95"
                     aria-label={`Order ${item.name} again`}
                     onClick={() => {
                       if (!item.available) return toast(`${item.name} is sold out right now`, "error");
@@ -213,14 +186,28 @@ export default function HomePage() {
                       router.push("/cart");
                     }}
                   >
-                    <RotateCw className="size-3.5" aria-hidden /> Order again
+                    <RotateCw className="size-[18px]" aria-hidden />
                   </button>
-                </article>
+                </li>
               );
             })}
+          </ul>
+        </section>
+      )}
+
+      {/* Kitchens */}
+      {ready && cat === "all" && (
+        <section aria-labelledby="kitchens-h" className="flex flex-col gap-4 px-5 md:px-0">
+          <h2 id="kitchens-h" className="t-section text-ink">
+            Kitchens in Abeokuta
+          </h2>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {ready.vendors.map((v) => (
+              <VendorCard key={v.id} vendor={v} menu={ready.menu} onClick={() => router.push(`/search?kitchen=${v.id}`)} />
+            ))}
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
       {addrOpen && <AddressSheet onClose={() => setAddrOpen(false)} />}
     </main>

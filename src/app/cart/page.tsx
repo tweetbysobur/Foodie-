@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Info, Store, Trash2 } from "lucide-react";
+import { Info, Trash2 } from "lucide-react";
 import { naira } from "@/lib/format";
 import { cartTotals, optionLabels, unitPrice } from "@/lib/pricing";
 import type { CartLine } from "@/lib/types";
 import { useStore } from "@/store/app-store";
 import { useCatalog } from "@/store/catalog";
 import { useToast } from "@/store/toast";
-import { Button, Empty, ErrorState, FoodImage, IconTile, PageHeader, Sheet, Skeleton, Stepper, inputClass } from "@/components/ui";
+import { Button, Empty, ErrorState, PlateTile, PageHeader, Sheet, Skeleton, Stepper, inputClass } from "@/components/ui";
 import { Summary } from "@/components/summary";
 
 export default function CartPage() {
@@ -72,29 +72,28 @@ export default function CartPage() {
             {[...groups.entries()].map(([vendorId, lines]) => {
               const vendor = catalog.vendors.get(vendorId);
               return (
-                <section key={vendorId} aria-label={`From ${vendor?.name}`} className="overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-soft">
-                  <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-                    <IconTile icon={Store} tone="orange" size={36} />
-                    <div className="min-w-0 flex-1">
-                      <h2 className="t-card truncate text-ink">{vendor?.name}</h2>
+                <section key={vendorId} aria-label={`From ${vendor?.name}`} className="flex flex-col gap-4 border-b border-line pb-6 last:border-0 last:pb-0">
+                  <header>
+                    <div className="min-w-0">
+                      <h2 className="t-section truncate text-ink">{vendor?.name}</h2>
                       <p className="t-support text-muted-ink">
                         Delivery {naira(vendor?.deliveryFee ?? 0)} · {vendor?.deliveryMinutes[0]}-{vendor?.deliveryMinutes[1]} min
                       </p>
                     </div>
                   </header>
-                  <ul className="divide-y divide-line">
+                  <ul className="flex flex-col gap-6">
                     {lines.map((l) => {
                       const item = catalog.items.get(l.itemId)!;
                       const labels = optionLabels(item, l.optionIds);
                       const each = unitPrice(item, l.optionIds);
                       return (
-                        <li key={l.key} className="flex flex-col gap-2.5 p-3.5">
-                          <div className="flex gap-3">
-                            <Link href={`/food/${item.id}`} className="shrink-0 rounded-[14px]">
-                              <FoodImage photo={item.photo} sizes="72px" className="size-[72px] rounded-[14px]" />
+                        <li key={l.key} className="flex flex-col gap-2.5">
+                          <div className="flex gap-4">
+                            <Link href={`/food/${item.id}`} className="shrink-0 rounded-[24px]">
+                              <PlateTile photo={item.photo} size={92} />
                             </Link>
-                            <div className="min-w-0 flex-1">
-                              <p className="t-card truncate text-ink">{item.name}</p>
+                            <div className="min-w-0 flex-1 self-center">
+                              <p className="truncate text-[16px] font-semibold tracking-[-0.01em] text-ink">{item.name}</p>
                               {labels.length > 0 && <p className="t-support line-clamp-2 text-muted-ink">{labels.join(", ")}</p>}
                               <p className="t-price mt-1 text-[16px] text-ink">
                                 {naira(each * l.qty)}

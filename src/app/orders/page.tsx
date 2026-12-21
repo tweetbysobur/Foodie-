@@ -7,7 +7,7 @@ import { STATUS_STEPS, orderStatus, type StatusView } from "@/lib/order-status";
 import type { Order } from "@/lib/types";
 import { useNow, useStore } from "@/store/app-store";
 import { useCatalog } from "@/store/catalog";
-import { Button, Empty, FoodImage, PageHeader, SectionTitle, cx } from "@/components/ui";
+import { Button, Empty, Plate, PageHeader, SectionTitle, cx } from "@/components/ui";
 import { useReorder } from "@/components/reorder";
 
 function StatusText({ v }: { v: StatusView }) {
@@ -27,10 +27,10 @@ function StatusText({ v }: { v: StatusView }) {
 function Thumbs({ order }: { order: Order }) {
   const { items } = useCatalog();
   return (
-    <div className="flex -space-x-3">
+    <div className="flex shrink-0 -space-x-6">
       {order.lines.slice(0, 3).map((l, i) => {
         const item = items.get(l.itemId);
-        return item ? <FoodImage key={i} photo={item.photo} sizes="48px" className="size-12 rounded-full ring-[3px] ring-surface" /> : null;
+        return item ? <Plate key={i} photo={item.photo} sizes="60px" className="size-[60px]" /> : null;
       })}
     </div>
   );
@@ -53,7 +53,7 @@ export default function OrdersPage() {
           title="No orders yet"
           body="Place an order and you can follow it here, then reorder it in one tap."
           action={
-            <Link href="/" className="t-button inline-flex h-11 items-center rounded-full bg-orange-strong px-5 text-white hover:bg-orange-press">
+            <Link href="/" className="t-button inline-flex h-11 items-center rounded-full bg-green px-5 text-white hover:bg-green-deep">
               Browse food
             </Link>
           }
@@ -67,7 +67,7 @@ export default function OrdersPage() {
                 <Link
                   key={o.id}
                   href={`/orders/${o.id}`}
-                  className="flex flex-col gap-4 rounded-[24px] bg-green p-5 text-white shadow-float transition-colors hover:bg-green-deep"
+                  className="flex flex-col gap-4 rounded-[32px] bg-green p-6 text-white transition-colors hover:bg-green-deep"
                   aria-label={`Order ${o.reference}, ${v.kind === "active" ? v.step.label : ""}. Track order`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -103,7 +103,7 @@ export default function OrdersPage() {
               <SectionTitle id="past-h">Past orders</SectionTitle>
               <ul className="grid grid-cols-1 gap-3">
                 {past.map(({ o, v }) => (
-                  <li key={o.id} className="flex items-center gap-3 rounded-[var(--radius-card)] bg-surface p-3.5 shadow-soft">
+                  <li key={o.id} className="flex items-center gap-3 rounded-[28px] bg-tint p-3.5">
                     <Link href={`/orders/${o.id}`} className="flex min-w-0 flex-1 items-center gap-3">
                       <Thumbs order={o} />
                       <span className="min-w-0 flex-1">
@@ -114,7 +114,7 @@ export default function OrdersPage() {
                         </span>
                       </span>
                     </Link>
-                    <Button variant="secondary" className="h-10 min-h-0 shrink-0 px-4 text-[13px]" onClick={() => reorder(o)} ariaLabel={`Reorder ${o.reference}`}>
+                    <Button variant="secondary" className="bg-surface h-10 min-h-0 shrink-0 px-4 text-[13px]" onClick={() => reorder(o)} ariaLabel={`Reorder ${o.reference}`}>
                       Reorder
                     </Button>
                   </li>

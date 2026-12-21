@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Clock, Search as SearchIcon, SlidersHorizontal, Star, Store, TrendingUp, X } from "lucide-react";
+import { Clock, Search as SearchIcon, SlidersHorizontal, Star, Store, X } from "lucide-react";
 import type { CategoryId, MenuItem, Vendor } from "@/lib/types";
 import { CATEGORY_ICONS } from "@/lib/category-icons";
 import { useStore } from "@/store/app-store";
 import { useCatalog } from "@/store/catalog";
-import { FoodRow, FoodRowSkeleton } from "@/components/food";
-import { Button, Chip, Empty, ErrorState, FoodImage, Sheet, cx } from "@/components/ui";
+import { FoodRow, FoodRowSkeleton, VendorCard } from "@/components/food";
+import { Button, Chip, Empty, ErrorState, Plate, Sheet, cx } from "@/components/ui";
 
 type Filters = { cat: CategoryId | "all"; price: "any" | "under3" | "3to7" | "over7"; maxMinutes: 0 | 30 | 45; minRating: 0 | 4 | 4.5; availableOnly: boolean; sort: Sort };
 type Sort = "relevance" | "price-asc" | "price-desc" | "rating" | "fastest";
@@ -70,7 +70,13 @@ export default function SearchPage() {
   const [focused, setFocused] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
-  useEffect(() => input.current?.focus(), []);
+  // Arriving from a kitchen on Home opens that kitchen's menu; otherwise the field is ready to type in.
+  useEffect(() => {
+    const kitchen = new URLSearchParams(window.location.search).get("kitchen");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (kitchen) setVendorId(kitchen);
+    else input.current?.focus();
+  }, []);
 
   const data = catalog.state.status === "ready" ? catalog.state.data : null;
   const term = q.trim().toLowerCase();
@@ -128,7 +134,7 @@ export default function SearchPage() {
               if (q.trim()) commit(q.trim());
             }}
             className={cx(
-              "flex h-14 min-w-0 flex-1 items-center gap-2.5 rounded-[18px] bg-surface pl-4 pr-1.5 shadow-soft transition-shadow",
+              "flex h-14 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-tint pl-5 pr-1.5 transition-shadow",
               focused && "ring-2 ring-green",
             )}
           >
@@ -149,7 +155,7 @@ export default function SearchPage() {
               className="t-body h-full min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-muted focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
             />
             {q && (
-              <button type="button" onClick={() => setQ("")} aria-label="Clear search text" className="grid size-10 shrink-0 place-items-center rounded-full text-muted-ink hover:bg-cream">
+              <button type="button" onClick={() => setQ("")} aria-label="Clear search text" className="grid size-10 shrink-0 place-items-center rounded-full text-muted-ink hover:bg-sage/60">
                 <X className="size-[18px]" />
               </button>
             )}
@@ -157,7 +163,7 @@ export default function SearchPage() {
               type="button"
               onClick={() => setSheet(true)}
               aria-label={`Filters and sorting${filterCount ? `, ${filterCount} on` : ""}`}
-              className={cx("relative grid size-11 shrink-0 place-items-center rounded-[14px] transition-colors", filterCount ? "bg-green text-white" : "bg-sage text-green hover:bg-sage/70")}
+              className={cx("relative grid size-11 shrink-0 place-items-center rounded-full transition-colors", filterCount ? "bg-green text-white" : "bg-surface text-green hover:bg-sage")}
             >
               <SlidersHorizontal className="size-5" />
               {filterCount > 0 && (
@@ -195,7 +201,7 @@ export default function SearchPage() {
                         input.current?.blur();
                       } else commit(s.label);
                     }}
-                    className="t-body flex min-h-12 w-full items-center gap-3 px-4 text-left text-[15px] text-ink hover:bg-cream"
+                    className="t-body flex min-h-12 w-full items-center gap-3 px-4 text-left text-[15px] text-ink hover:bg-sage/60"
                   >
                     {s.kind === "vendor" ? <Store className="size-4 text-green" aria-hidden /> : <SearchIcon className="size-4 text-muted" aria-hidden />}
                     <span className="flex-1 truncate">{s.label}</span>
@@ -238,8 +244,7 @@ export default function SearchPage() {
             <h2 id="popular-h" className="t-section text-ink">Popular dishes</h2>
             <div className="flex flex-wrap gap-2">
               {popular.map((m) => (
-                <button key={m.id} onClick={() => commit(m.name)} className="t-button inline-flex h-10 items-center gap-1.5 rounded-full bg-surface px-4 text-green shadow-[inset_0_0_0_1.5px_var(--color-line)] hover:bg-sage/50">
-                  <TrendingUp className="size-4 text-orange-strong" aria-hidden />
+                <button key={m.id} onClick={() => commit(m.name)} className="t-button inline-flex h-10 items-center gap-1.5 rounded-full bg-tint px-4 font-medium text-ink hover:bg-sage">
                   {m.name}
                 </button>
               ))}
@@ -257,31 +262,26 @@ export default function SearchPage() {
                       <button
                         key={c.id}
                         onClick={() => setFilters({ ...NO_FILTERS, cat: c.id })}
-                        className="group relative isolate flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-[var(--radius-card)] p-3 text-left"
+                        className="group relative flex h-[124px] flex-col overflow-hidden rounded-[28px] bg-tint p-4 text-left transition-colors hover:bg-sage"
                       >
-                        {dish && (
-                          <span className="absolute inset-0 -z-10">
-                            <FoodImage photo={dish.photo} sizes="(min-width: 768px) 220px, 45vw" className="size-full [&_img]:transition-transform [&_img]:duration-300 group-hover:[&_img]:scale-105" />
-                          </span>
-                        )}
-                        <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#1e3a2b]/85 via-[#1e3a2b]/25 to-transparent" />
-                        <span className="t-card text-white">{c.label}</span>
-                        <span className="t-support text-white/90">
+                        <span className="text-[16px] font-semibold tracking-[-0.01em] text-ink">{c.label}</span>
+                        <span className="t-support text-muted-ink">
                           {count} {count === 1 ? "dish" : "dishes"}
                         </span>
+                        {dish && <Plate photo={dish.photo} sizes="116px" decorative className="absolute -bottom-6 -right-5 size-[116px] transition-transform duration-300 group-hover:-translate-y-1" />}
                       </button>
                     );
                   })
-                : [0, 1, 2, 3].map((i) => <div key={i} className="skeleton aspect-[4/3] rounded-[var(--radius-card)]" />)}
+                : [0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-[124px] rounded-[28px]" />)}
             </div>
           </section>
 
           {data && (
             <section aria-labelledby="vendors-h" className="flex flex-col gap-3">
-              <h2 id="vendors-h" className="t-section text-ink">Vendors near you</h2>
+              <h2 id="vendors-h" className="t-section text-ink">Kitchens in Abeokuta</h2>
               <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
                 {data.vendors.map((v) => (
-                  <VendorCard key={v.id} vendor={v} dishes={data.menu.filter((m) => m.vendorId === v.id).length} onClick={() => setVendorId(v.id)} />
+                  <VendorCard key={v.id} vendor={v} menu={data.menu} onClick={() => setVendorId(v.id)} />
                 ))}
               </div>
             </section>
@@ -292,7 +292,7 @@ export default function SearchPage() {
           {matchedVendors.length > 0 && !vendorId && (
             <section aria-label="Matching vendors" className="flex flex-col gap-2.5">
               {matchedVendors.map((v) => (
-                <VendorCard key={v.id} vendor={v} dishes={data!.menu.filter((m) => m.vendorId === v.id).length} onClick={() => { setVendorId(v.id); setQ(""); }} />
+                <VendorCard key={v.id} vendor={v} menu={data!.menu} onClick={() => { setVendorId(v.id); setQ(""); }} />
               ))}
             </section>
           )}
@@ -331,7 +331,7 @@ export default function SearchPage() {
               }
             />
           ) : (
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">{results.map((m) => <FoodRow key={m.id} item={m} />)}</div>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">{results.map((m) => <FoodRow key={m.id} item={m} />)}</div>
           )}
         </div>
       )}
@@ -349,30 +349,6 @@ export default function SearchPage() {
         />
       )}
     </main>
-  );
-}
-
-function VendorCard({ vendor, dishes, onClick }: { vendor: Vendor; dishes: number; onClick: () => void }) {
-  return (
-    <button onClick={onClick} className="flex min-h-[72px] items-center gap-3.5 rounded-[var(--radius-card)] bg-surface px-4 py-3 text-left shadow-soft transition-colors hover:bg-sage/30">
-      <Store className="size-6 shrink-0 text-green" aria-hidden />
-      <span className="min-w-0 flex-1">
-        <span className="t-card block truncate text-ink">{vendor.name}</span>
-        <span className="t-support flex flex-wrap items-center gap-x-3 text-muted-ink">
-          <span>{vendor.area}</span>
-          <span className="inline-flex items-center gap-1">
-            <Star className="size-3.5 fill-orange text-orange" aria-hidden />
-            <span className="font-medium text-ink">{vendor.rating.toFixed(1)}</span>
-          </span>
-          <span>
-            {vendor.deliveryMinutes[0]}-{vendor.deliveryMinutes[1]} min
-          </span>
-          <span>
-            {dishes} {dishes === 1 ? "dish" : "dishes"}
-          </span>
-        </span>
-      </span>
-    </button>
   );
 }
 

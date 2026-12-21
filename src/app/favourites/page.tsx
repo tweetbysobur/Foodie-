@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useStore } from "@/store/app-store";
 import { useCatalog } from "@/store/catalog";
-import { SavedCard } from "@/components/food";
+import { FoodCard } from "@/components/food";
 import { Empty, ErrorState, PageHeader, Skeleton } from "@/components/ui";
 
 export default function FavouritesPage() {
@@ -30,7 +30,7 @@ export default function FavouritesPage() {
           title="Start your collection"
           body="Tap the heart on any dish to keep it here. Your go-to orders, one tap away."
           action={
-            <Link href="/" className="t-button inline-flex h-11 items-center rounded-full bg-orange-strong px-5 text-white hover:bg-orange-press">
+            <Link href="/" className="t-button inline-flex h-11 items-center rounded-full bg-green px-5 text-white hover:bg-green-deep">
               Find something tasty
             </Link>
           }
@@ -38,7 +38,7 @@ export default function FavouritesPage() {
       ) : (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
           {saved.map((m) => (
-            <SavedCard key={m.id} item={m} />
+            <FoodCard key={m.id} item={m} heart />
           ))}
         </div>
       )}

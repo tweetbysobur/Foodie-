@@ -79,6 +79,21 @@ export function FoodImage({ photo, sizes, priority, className }: { photo: Photo;
   );
 }
 
+/** The dish on a white plate, transparent around it. Same photo as FoodImage, see public/plates. */
+export function Plate({ photo, sizes, priority, className, decorative }: { photo: Photo; sizes: string; priority?: boolean; className?: string; decorative?: boolean }) {
+  const src = photo.src.replace("/food/", "/plates/").replace(".jpg", ".webp");
+  return <Image src={src} alt={decorative ? "" : photo.alt} width={720} height={720} sizes={sizes} priority={priority} className={cx("select-none", className)} draggable={false} />;
+}
+
+/** Plate on its own tinted square, for rows. */
+export function PlateTile({ photo, size = 76, className }: { photo: Photo; size?: number; className?: string }) {
+  return (
+    <span className={cx("grid shrink-0 place-items-center bg-tint", className)} style={{ width: size, height: size, borderRadius: Math.round(size * 0.26) }}>
+      <Plate photo={photo} sizes={`${size}px`} className="size-[90%]" />
+    </span>
+  );
+}
+
 /* ---------- Buttons ---------- */
 
 type BtnProps = {
@@ -88,7 +103,7 @@ type BtnProps = {
   disabled?: boolean;
   loading?: boolean;
   className?: string;
-  variant?: "primary" | "secondary" | "green" | "ghost" | "danger";
+  variant?: "primary" | "accent" | "secondary" | "green" | "ghost" | "danger";
   size?: "md" | "lg";
   ariaLabel?: string;
 };
@@ -96,11 +111,12 @@ type BtnProps = {
 /** States: default, hover (colour only), pressed (scale), disabled, loading. */
 export function Button({ children, onClick, type = "button", disabled, loading, className, variant = "primary", size = "md", ariaLabel }: BtnProps) {
   const styles = {
-    primary: "bg-orange-strong text-white hover:bg-orange-press",
+    primary: "bg-green text-white hover:bg-green-deep",
+    accent: "bg-orange-strong text-white hover:bg-orange-press",
     green: "bg-green text-white hover:bg-green-deep",
-    secondary: "bg-surface text-green ring-[1.5px] ring-inset ring-line hover:bg-sage/50",
+    secondary: "bg-tint text-green hover:bg-sage",
     ghost: "text-green hover:bg-sage/60",
-    danger: "bg-surface text-danger ring-[1.5px] ring-inset ring-line hover:bg-danger-soft",
+    danger: "bg-tint text-danger hover:bg-danger-soft",
   }[variant];
   return (
     <button
@@ -111,7 +127,7 @@ export function Button({ children, onClick, type = "button", disabled, loading, 
       aria-busy={loading || undefined}
       className={cx(
         "t-button inline-flex items-center justify-center gap-2 rounded-full transition-[background-color,transform,opacity] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100",
-        size === "lg" ? "min-h-[52px] px-6 text-[15px]" : "min-h-11 px-5",
+        size === "lg" ? "min-h-14 px-6 text-[16px]" : "min-h-11 px-5",
         styles,
         className,
       )}
@@ -163,14 +179,14 @@ export function FavButton({ active, onClick, name, className }: { active: boolea
 export function Stepper({ qty, onChange, name, min = 1, size = "md" }: { qty: number; onChange: (q: number) => void; name: string; min?: number; size?: "sm" | "md" }) {
   const b = size === "sm" ? "size-8" : "size-9";
   return (
-    <div role="group" aria-label={`Quantity of ${name}`} className="flex shrink-0 items-center gap-1 rounded-full bg-cream p-1">
-      <button onClick={() => onChange(qty - 1)} disabled={qty <= min} aria-label={`One less ${name}`} className={cx(b, "grid place-items-center rounded-full bg-surface text-green transition-transform active:scale-90 disabled:opacity-40")}>
+    <div role="group" aria-label={`Quantity of ${name}`} className="flex shrink-0 items-center gap-1 rounded-full bg-tint p-1">
+      <button onClick={() => onChange(qty - 1)} disabled={qty <= min} aria-label={`One less ${name}`} className={cx(b, "grid place-items-center rounded-full bg-surface text-green shadow-[0_1px_3px_rgb(24_52_40/0.12)] transition-transform active:scale-90 disabled:opacity-40 disabled:shadow-none")}>
         <Minus className="size-4" strokeWidth={2.6} />
       </button>
       <span key={qty} className="animate-bump t-card tabular w-7 text-center" aria-live="polite">
         {qty}
       </span>
-      <button onClick={() => onChange(qty + 1)} disabled={qty >= 20} aria-label={`One more ${name}`} className={cx(b, "grid place-items-center rounded-full bg-surface text-green transition-transform active:scale-90 disabled:opacity-40")}>
+      <button onClick={() => onChange(qty + 1)} disabled={qty >= 20} aria-label={`One more ${name}`} className={cx(b, "grid place-items-center rounded-full bg-surface text-green shadow-[0_1px_3px_rgb(24_52_40/0.12)] transition-transform active:scale-90 disabled:opacity-40 disabled:shadow-none")}>
         <Plus className="size-4" strokeWidth={2.6} />
       </button>
     </div>
@@ -185,7 +201,7 @@ export function Chip({ active, children, onClick, icon: Icon }: { active: boolea
       aria-pressed={active}
       className={cx(
         "inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[14px] font-semibold transition-colors duration-200",
-        active ? "bg-orange-strong text-white" : "bg-surface text-green shadow-[inset_0_0_0_1.5px_var(--color-line)] hover:bg-sage/50",
+        active ? "bg-green text-white" : "bg-tint text-ink hover:bg-sage",
       )}
     >
       {Icon && <Icon className={cx("size-4", active ? "text-white" : "text-orange-strong")} strokeWidth={2.2} aria-hidden />}
@@ -210,7 +226,7 @@ export function SectionTitle({ children, action, id }: { children: ReactNode; ac
 /** Empty states use the Foodie bowl, the one illustration only this brand has. */
 export function Empty({ title, body, action, compact }: { title: string; body: string; action?: ReactNode; compact?: boolean }) {
   return (
-    <div className={cx("flex flex-col items-center rounded-[var(--radius-card)] bg-surface text-center", compact ? "gap-1 px-5 py-6" : "gap-1.5 px-6 py-9")}>
+    <div className={cx("flex flex-col items-center rounded-[var(--radius-card)] bg-tint text-center", compact ? "gap-1 px-5 py-6" : "gap-1.5 px-6 py-9")}>
       <Image src="/brand/foodie-mark.webp" alt="" width={compact ? 56 : 88} height={compact ? 56 : 88} className="mb-2" />
       <p className="t-card text-ink">{title}</p>
       <p className="t-body max-w-xs text-muted-ink">{body}</p>
@@ -221,7 +237,7 @@ export function Empty({ title, body, action, compact }: { title: string; body: s
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div role="alert" className="flex flex-col items-center gap-1.5 rounded-[var(--radius-card)] bg-surface px-6 py-9 text-center">
+    <div role="alert" className="flex flex-col items-center gap-1.5 rounded-[var(--radius-card)] bg-tint px-6 py-9 text-center">
       <p className="t-card text-ink">Something went wrong</p>
       <p className="t-body max-w-xs text-muted-ink">{message}</p>
       <Button variant="secondary" className="mt-3" onClick={onRetry}>
@@ -241,7 +257,7 @@ export function BackButton({ className }: { className?: string }) {
     <button
       onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))}
       aria-label="Go back"
-      className={cx("grid size-11 shrink-0 place-items-center rounded-full bg-surface text-green shadow-soft transition-transform active:scale-95", className)}
+      className={cx("grid size-11 shrink-0 place-items-center rounded-full bg-tint text-green transition-transform active:scale-95", className)}
     >
       <ArrowLeft className="size-5" />
     </button>
@@ -287,12 +303,12 @@ export function Sheet({ title, onClose, children, footer }: { title: string; onC
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="animate-rise flex max-h-[90dvh] w-full max-w-lg flex-col rounded-t-[28px] bg-surface outline-none md:rounded-[28px]"
+        className="animate-rise flex max-h-[90dvh] w-full max-w-lg flex-col rounded-t-[32px] bg-surface outline-none md:rounded-[32px]"
       >
         <div aria-hidden className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-line md:hidden" />
         <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-3 md:pt-5">
           <h2 className="t-section text-ink">{title}</h2>
-          <button onClick={onClose} aria-label="Close" className="grid size-10 place-items-center rounded-full bg-cream text-green transition-colors hover:bg-sage">
+          <button onClick={onClose} aria-label="Close" className="grid size-10 place-items-center rounded-full bg-tint text-green transition-colors hover:bg-sage">
             <X className="size-5" />
           </button>
         </div>

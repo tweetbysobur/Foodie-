@@ -34,8 +34,8 @@ const rowBase = "flex min-h-[62px] w-full items-center gap-3.5 px-3.5 text-left 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="flex flex-col gap-2">
-      <h2 className="t-card px-1 text-muted-ink">{title}</h2>
-      <div className="flex flex-col divide-y divide-line overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-soft">{children}</div>
+      <h2 className="t-section px-1 text-ink">{title}</h2>
+      <div className="flex flex-col divide-y divide-line overflow-hidden rounded-[28px] bg-tint">{children}</div>
     </section>
   );
 }
@@ -57,12 +57,12 @@ function Row({ icon: Icon, label, value, onClick, href, soon }: { icon: typeof M
     );
   if (href)
     return (
-      <Link href={href} className={cx(rowBase, "hover:bg-cream")}>
+      <Link href={href} className={cx(rowBase, "hover:bg-sage/60")}>
         {inner}
       </Link>
     );
   return (
-    <button onClick={onClick} className={cx(rowBase, "hover:bg-cream")}>
+    <button onClick={onClick} className={cx(rowBase, "hover:bg-sage/60")}>
       {inner}
     </button>
   );
@@ -82,7 +82,7 @@ export default function ProfilePage() {
       <PageHeader title="Profile" back={false} />
 
       <section className="flex items-center gap-4">
-        <div aria-hidden className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-full ring-4 ring-surface shadow-soft">
+        <div aria-hidden className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-full ">
           <Avatar src={p.photo} size={80} />
         </div>
         <input
@@ -122,7 +122,7 @@ export default function ProfilePage() {
 
       <Group title="Saved addresses">
         {state.addresses.map((a) => (
-          <button key={a.id} onClick={() => setSheet("address")} className={cx(rowBase, "hover:bg-cream")}>
+          <button key={a.id} onClick={() => setSheet("address")} className={cx(rowBase, "hover:bg-sage/60")}>
             <IconTile icon={MapPin} tone="orange" size={36} />
             <span className="min-w-0 flex-1">
               <span className="t-body block text-[15px] text-ink">
@@ -134,7 +134,7 @@ export default function ProfilePage() {
             <ChevronRight className="size-[18px] shrink-0 text-muted" strokeWidth={1.75} aria-hidden />
           </button>
         ))}
-        <button onClick={() => setSheet("address")} className={cx(rowBase, "t-button text-green hover:bg-cream")}>
+        <button onClick={() => setSheet("address")} className={cx(rowBase, "t-button text-green hover:bg-sage/60")}>
           + Add or edit addresses
         </button>
       </Group>
@@ -176,7 +176,7 @@ export default function ProfilePage() {
                 }}
                 className={cx(
                   "flex min-h-16 items-center justify-between gap-3 rounded-[var(--radius-tile)] px-4 text-left",
-                  p.preferredPayment === m.id ? "bg-sage shadow-[inset_0_0_0_2px_var(--color-green)]" : "bg-cream",
+                  p.preferredPayment === m.id ? "bg-sage shadow-[inset_0_0_0_2px_var(--color-green)]" : "bg-tint",
                   !m.available && "cursor-not-allowed",
                 )}
               >
@@ -192,7 +192,7 @@ export default function ProfilePage() {
       )}
       {sheet === "credits" && (
         <Sheet title="Photo credits" onClose={() => setSheet(null)}>
-          <p className="t-body mb-4 text-muted-ink">Dish photos come from Wikimedia Commons under open licences.</p>
+          <p className="t-body mb-4 text-muted-ink">Dish photos come from Wikimedia Commons under open licences. We crop each one and place it on a plate.</p>
           <ul className="flex flex-col gap-3">
             {menu.map((m) => (
               <li key={m.id}>
