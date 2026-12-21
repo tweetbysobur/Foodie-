@@ -51,7 +51,7 @@ export function BottomNav() {
           <span className="t-price text-[16px]">{naira(totals.subtotal)}</span>
         </Link>
       )}
-      <nav aria-label="Main" className="pointer-events-auto flex w-full justify-around border-t border-line bg-surface/85 px-2 pb-[calc(6px+env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl backdrop-saturate-150">
+      <nav aria-label="Main" className="pointer-events-auto flex w-full justify-around border-t border-line bg-surface/96 px-2 pb-[calc(6px+env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl backdrop-saturate-150">
         {NAV.map(({ href, label, Icon }) => {
           const on = isActive(path, href);
           return (
