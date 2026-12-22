@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ArrowLeft, Check, Heart, House, MapPin, Pencil, Plus, ReceiptText, Search, ShoppingBag, Trash2, UserRound } from "lucide-react";
-import { naira } from "@/lib/format";
+import { naira, maskAddress } from "@/lib/format";
 import { cartTotals } from "@/lib/pricing";
 import type { Address } from "@/lib/types";
 import { newId, useStore } from "@/store/app-store";
@@ -164,8 +164,6 @@ export function AddressForm({ initial, onSave, submitLabel }: { initial?: Addres
   );
 }
 
-export const formatAddress = (a: Address) => `${a.line}, ${a.area}, ${a.city}`;
-
 /** Pick a saved address, edit one, or add one. */
 export function AddressSheet({ onClose }: { onClose: () => void }) {
   const { state, dispatch } = useStore();
@@ -205,7 +203,7 @@ export function AddressSheet({ onClose }: { onClose: () => void }) {
                     </span>
                     <span className="min-w-0">
                       <span className="t-card block text-ink">{a.label}</span>
-                      <span className="t-support block truncate text-muted-ink">{formatAddress(a)}</span>
+                      <span className="t-support block truncate text-muted-ink">{maskAddress(a)}</span>
                     </span>
                   </button>
                   <button onClick={() => setEditing(a)} aria-label={`Edit ${a.label} address`} className="grid size-10 place-items-center rounded-full text-green hover:bg-surface">

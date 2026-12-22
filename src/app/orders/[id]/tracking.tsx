@@ -3,13 +3,12 @@
 import Link from "next/link";
 import { use, useState } from "react";
 import { Bike, Check, ChefHat, CircleCheck, Info, MapPin, PackageCheck, Phone, ReceiptText, Store, X } from "lucide-react";
-import { clockTime, naira, shortDate, maskPhone } from "@/lib/format";
+import { clockTime, naira, shortDate, maskPhone, maskAddress } from "@/lib/format";
 import { DEMO_TRACKING, STATUS_STEPS, VENDORS_CONNECTED, canCancel, orderStatus } from "@/lib/order-status";
 import { paymentLabel } from "@/lib/payments";
 import { useNow, useStore } from "@/store/app-store";
 import { useCatalog } from "@/store/catalog";
 import { useToast } from "@/store/toast";
-import { formatAddress } from "@/components/shell";
 import { useReorder } from "@/components/reorder";
 import { Button, Empty, FoodImage, PageHeader, Sheet, cx } from "@/components/ui";
 
@@ -140,8 +139,8 @@ export function Tracking({ params }: { params: Promise<{ id: string }> }) {
               <li className="flex gap-3">
                 <MapPin className="mt-0.5 size-5 shrink-0 text-orange-strong" aria-hidden />
                 <span className="t-body text-ink">
-                  {formatAddress(order.address)}
-                  {order.contact.instructions && <span className="t-support block text-muted-ink">{order.contact.instructions}</span>}
+                  {maskAddress(order.address)}
+                  {order.contact.instructions && <span className="t-support block text-muted-ink">Delivery instructions saved</span>}
                 </span>
               </li>
               <li className="flex gap-3">

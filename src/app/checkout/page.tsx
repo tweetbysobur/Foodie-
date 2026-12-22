@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Banknote, Check, CircleCheck, CreditCard, Landmark, MapPin, ShieldCheck, Tag } from "lucide-react";
-import { naira } from "@/lib/format";
+import { naira, maskAddress } from "@/lib/format";
 import { cartTotals, optionLabels, unitPrice } from "@/lib/pricing";
 import { checkPromo } from "@/lib/promo";
 import { PAYMENT_METHODS } from "@/lib/payments";
@@ -12,7 +12,7 @@ import type { Order, PaymentMethodId } from "@/lib/types";
 import { newId, useStore } from "@/store/app-store";
 import { useCatalog } from "@/store/catalog";
 import { useToast } from "@/store/toast";
-import { AddressSheet, formatAddress, validPhone } from "@/components/shell";
+import { AddressSheet, validPhone } from "@/components/shell";
 import { Summary } from "@/components/summary";
 import { Button, Empty, Field, PageHeader, Skeleton, TextInput, cx, inputClass } from "@/components/ui";
 
@@ -111,7 +111,7 @@ export default function CheckoutPage() {
                 {address ? (
                   <>
                     <span className="t-card block text-ink">{address.label}</span>
-                    <span className="t-support block text-muted-ink">{formatAddress(address)}</span>
+                    <span className="t-support block text-muted-ink">{maskAddress(address)}</span>
                   </>
                 ) : (
                   <span className="t-card text-ink">Add a delivery address</span>

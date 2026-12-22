@@ -4,12 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 import { Banknote, Bell, Camera, ChevronRight, FileText, Heart, History, Image as ImageIcon, LifeBuoy, LogOut, Mail, MapPin, Phone, ShieldCheck, UserRound } from "lucide-react";
-import { maskPhone } from "@/lib/format";
+import { maskPhone, maskAddress, maskEmail } from "@/lib/format";
 import { PAYMENT_METHODS } from "@/lib/payments";
 import { useStore } from "@/store/app-store";
 import { useCatalog } from "@/store/catalog";
 import { useToast } from "@/store/toast";
-import { AddressSheet, formatAddress, validPhone } from "@/components/shell";
+import { AddressSheet, validPhone } from "@/components/shell";
 import { Avatar, Button, IconTile, Field, PageHeader, Sheet, TextInput, cx } from "@/components/ui";
 
 /** Shrinks a chosen photo to 256px so it fits in local storage. */
@@ -118,7 +118,7 @@ export default function ProfilePage() {
       <Group title="Personal information">
         <Row icon={UserRound} label="Name" value={p.name} onClick={() => setSheet("edit")} />
         <Row icon={Phone} label="Phone number" value={p.phone ? maskPhone(p.phone) : "Add"} onClick={() => setSheet("edit")} />
-        <Row icon={Mail} label="Email" value={p.email || "Add"} onClick={() => setSheet("edit")} />
+        <Row icon={Mail} label="Email" value={p.email ? maskEmail(p.email) : "Add"} onClick={() => setSheet("edit")} />
       </Group>
 
       <Group title="Saved addresses">
@@ -130,7 +130,7 @@ export default function ProfilePage() {
                 {a.label}
                 {a.id === state.selectedAddressId && <span className="t-support ml-2 text-green">Default</span>}
               </span>
-              <span className="t-support block truncate text-muted-ink">{formatAddress(a)}</span>
+              <span className="t-support block truncate text-muted-ink">{maskAddress(a)}</span>
             </span>
             <ChevronRight className="size-[18px] shrink-0 text-muted" strokeWidth={1.75} aria-hidden />
           </button>

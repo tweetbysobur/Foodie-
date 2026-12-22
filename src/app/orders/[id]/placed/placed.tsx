@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { use } from "react";
 import { Info } from "lucide-react";
-import { clockTime, naira } from "@/lib/format";
+import { clockTime, naira, maskAddress } from "@/lib/format";
 import { VENDORS_CONNECTED } from "@/lib/order-status";
 import { paymentLabel } from "@/lib/payments";
 import { useStore } from "@/store/app-store";
 import { useCatalog } from "@/store/catalog";
-import { formatAddress } from "@/components/shell";
 import { Empty, FoodImage, Wordmark } from "@/components/ui";
 
 /** Confirmation: states what happened, what to pay, and what is true about the order. */
@@ -51,7 +50,7 @@ export function Placed({ params }: { params: Promise<{ id: string }> }) {
         </div>
         <div className="flex flex-col gap-0.5 px-5 py-3.5">
           <dt className="t-body text-muted-ink">Delivering to</dt>
-          <dd className="t-card text-ink">{formatAddress(order.address)}</dd>
+          <dd className="t-card text-ink">{maskAddress(order.address)}</dd>
         </div>
       </dl>
 
