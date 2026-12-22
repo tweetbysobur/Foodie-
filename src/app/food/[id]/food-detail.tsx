@@ -1,18 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, ViewTransition } from "react";
-import { Bike, Check, Clock, MapPin, Star } from "lucide-react";
-import { goBack } from "@/lib/go-back";
+import { useRef, useState, ViewTransition, type CSSProperties } from "react";
+import Image from "next/image";
+import { Bike, Check, Clock, MapPin, ShoppingBag, Star } from "lucide-react";
 import { naira } from "@/lib/format";
 import { unitPrice } from "@/lib/pricing";
-import type { MenuItem } from "@/lib/types";
+import type { CartLine, MenuItem } from "@/lib/types";
 import { useCatalog } from "@/store/catalog";
 import { useStore } from "@/store/app-store";
-import { useToast } from "@/store/toast";
+import { DishStage, flyToBag } from "@/components/dish-stage";
 import { BestSellerBadge, useFavourite } from "@/components/food";
-import { BackButton, Button, Empty, ErrorState, FavButton, FoodImage, Skeleton, Stepper, cx, defaultOptions, inputClass } from "@/components/ui";
+import { BackButton, Button, Empty, ErrorState, FavButton, Skeleton, Stepper, cx, defaultOptions, inputClass } from "@/components/ui";
 
 export function FoodDetail({ id }: { id: string }) {
   const catalog = useCatalog();
@@ -25,7 +24,7 @@ export function FoodDetail({ id }: { id: string }) {
   if (catalog.state.status === "loading")
     return (
       <div aria-busy="true" className="md:grid md:grid-cols-2 md:gap-10 md:pt-10">
-        <Skeleton className="aspect-[5/4] w-full rounded-none md:rounded-[28px]" />
+        <Skeleton className="mx-auto mt-40 aspect-square w-[74%] rounded-full md:mt-0" />
         <div className="px-5 pt-6 md:px-0">
           <Skeleton className="h-8 w-2/3" />
           <Skeleton className="mt-3 h-4 w-1/3" />
@@ -40,68 +39,88 @@ export function FoodDetail({ id }: { id: string }) {
         <Empty title="Dish not found" body="It may have been taken off the menu." action={<Link href="/" transitionTypes={["tab"]} className="t-button text-green">Back to home</Link>} />
       </div>
     );
-  return <Detail key={item.id} item={item} />;
+  return <DishPage key={item.id} opened={item} />;
 }
 
-function Detail({ item }: { item: MenuItem }) {
-  const { vendors } = useCatalog();
-  const { dispatch } = useStore();
-  const toast = useToast();
-  const router = useRouter();
+/** The dish you opened, with the rest of its kitchen's menu a swipe away. */
+function DishPage({ opened }: { opened: MenuItem }) {
+  const { items, vendors } = useCatalog();
   const fav = useFavourite();
+  const [menu] = useState(() => [...items.values()].filter((m) => m.vendorId === opened.vendorId && (m.available || m.id === opened.id)));
+  const [active, setActive] = useState(() => menu.findIndex((m) => m.id === opened.id));
+  const item = menu[active];
   const vendor = vendors.get(item.vendorId);
+
+  return (
+    <ViewTransition name={`dish-${opened.id}`} share="unfold" default="none">
+      <main data-dish={item.id} className="min-h-dvh overflow-x-clip bg-cream pb-[calc(112px+env(safe-area-inset-bottom))] pt-[calc(env(safe-area-inset-top)+12px)] md:grid md:min-h-0 md:grid-cols-[1.05fr_1fr] md:grid-rows-[auto_1fr] md:gap-x-12 md:pb-20 md:pt-10">
+        <div className="relative z-10 flex items-center justify-between px-4 md:col-span-2 md:px-0 md:pb-4">
+          <BackButton />
+          <div className="swipe-fade md:absolute md:left-[24.5%] md:-translate-x-1/2">{item.bestSeller && <span key={item.id} className="cascade"><BestSellerBadge /></span>}</div>
+          <FavButton active={fav.isFav(item.id)} onClick={() => fav.toggle(item)} name={item.name} className="bg-surface" />
+        </div>
+
+        <div className="md:sticky md:top-[104px] md:self-start">
+          <header key={item.id} className="swipe-fade px-5 pb-1 pt-3 text-center">
+            <h1 className="cascade t-page text-ink md:text-[32px]">{item.name}</h1>
+            {vendor && (
+              <p className="cascade t-support mt-1 flex items-center justify-center gap-1 text-[13px] text-muted-ink" style={{ "--i": 1 } as CSSProperties}>
+                <MapPin className="size-3.5 shrink-0" aria-hidden /> {vendor.name}, {vendor.area}
+              </p>
+            )}
+          </header>
+          <DishStage items={menu} active={active} onActive={setActive} label={vendor ? `More from ${vendor.name}` : "More dishes"} />
+        </div>
+
+        <DishOrder key={item.id} item={item} />
+      </main>
+    </ViewTransition>
+  );
+}
+
+/** Price, options and the order bar. Starts fresh for every dish. */
+function DishOrder({ item }: { item: MenuItem }) {
+  const { items, vendors } = useCatalog();
+  const { state, dispatch } = useStore();
+  const vendor = vendors.get(item.vendorId);
+  const bag = useRef<HTMLAnchorElement>(null);
   const [optionIds, setOptionIds] = useState<string[]>(defaultOptions(item));
   const [qty, setQty] = useState(1);
   const [note, setNote] = useState("");
+  const [adding, setAdding] = useState<"idle" | "flying" | "landed">("idle");
   const price = unitPrice(item, optionIds);
+  // The item is saved on tap. The bag only shows it once the plate has landed.
+  const [before, setBefore] = useState<CartLine[] | null>(null);
+  const bagged = before ?? state.cart;
+  const count = bagged.reduce((n, l) => n + l.qty, 0);
+  const lastIn = items.get(bagged.at(-1)?.itemId ?? "");
 
   const pick = (groupId: string, choiceId: string, single: boolean) => {
     const groupIds = item.options.find((g) => g.id === groupId)!.choices.map((c) => c.id);
     setOptionIds((cur) => (single ? [...cur.filter((x) => !groupIds.includes(x)), choiceId] : cur.includes(choiceId) ? cur.filter((x) => x !== choiceId) : [...cur, choiceId]));
   };
 
+  const add = async () => {
+    if (adding === "flying") return;
+    setAdding("flying");
+    const plate = bag.current?.closest("main")?.querySelector<HTMLElement>("[data-active-photo]")?.closest<HTMLElement>("[data-plate]") ?? null;
+    setBefore(state.cart);
+    dispatch({ type: "addToCart", itemId: item.id, qty, optionIds, note: note.trim() });
+    await flyToBag(plate, bag.current);
+    setBefore(null);
+    setAdding("landed");
+    setTimeout(() => setAdding("idle"), 1400);
+  };
+
   return (
-    <ViewTransition name={`dish-${item.id}`} share="unfold" default="none">
-    <main data-dish={item.id} className="bg-cream pb-[calc(112px+env(safe-area-inset-bottom))] md:grid md:grid-cols-[1.05fr_1fr] md:gap-12 md:pb-20 md:pt-10">
-      {/* Photo: edge to edge on phones, framed on desktop */}
-      <div className="relative md:sticky md:top-[104px] md:self-start">
-        <ViewTransition name={`photo-${item.id}`} share="unfold-photo" default="none">
-        <div data-dish-photo className="hero-photo">
-        <FoodImage photo={item.photo} sizes="(min-width: 768px) 55vw, 100vw" priority className="aspect-[1/0.92] w-full md:aspect-square md:rounded-[28px]">
-          {/* Keeps the status bar readable over a bright plate */}
-          <span aria-hidden className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-green-deep/60 to-transparent md:hidden" />
-        </FoodImage>
+    <div className="relative flex flex-col gap-6 px-5 pt-3 md:px-0 md:pt-0">
+        <div className="swipe-fade flex items-center justify-between gap-3">
+          <p className="cascade t-price text-[26px] text-ink" style={{ "--i": 2 } as CSSProperties}>{naira(item.price)}</p>
+          <div className="cascade" style={{ "--i": 3 } as CSSProperties}><Stepper qty={qty} onChange={setQty} name={item.name} /></div>
         </div>
-        </ViewTransition>
-        <div className="vt-hero-actions absolute inset-x-0 top-0 flex items-center justify-between p-4 pt-[calc(env(safe-area-inset-top)+12px)] md:hidden">
-          <BackButton />
-          <FavButton active={fav.isFav(item.id)} onClick={() => fav.toggle(item)} name={item.name} className="bg-surface" />
-        </div>
-      </div>
+        {!item.available && <p className="t-card -mt-3 text-danger">Sold out right now. Check back later today.</p>}
 
-      <div className="vt-dish-sheet relative -mt-7 flex flex-col gap-6 rounded-t-[28px] bg-cream px-5 pt-5 md:mt-0 md:px-0 md:pt-0">
-        <header>
-          <div className="mb-4 hidden md:block">
-            <BackButton />
-          </div>
-          {item.bestSeller && (
-            <div className="mb-2.5">
-              <BestSellerBadge />
-            </div>
-          )}
-          <div className="flex items-start justify-between gap-3">
-            <h1 className="t-page text-ink md:text-[32px]">{item.name}</h1>
-            <p className="t-price shrink-0 pt-0.5 text-[20px] text-ink">{naira(item.price)}</p>
-            <FavButton active={fav.isFav(item.id)} onClick={() => fav.toggle(item)} name={item.name} className="hidden bg-surface md:grid" />
-          </div>
-          {vendor && (
-            <p className="t-support mt-1 flex items-center gap-1 text-[13px] text-muted-ink">
-              <MapPin className="size-3.5 shrink-0" aria-hidden /> {vendor.name}, {vendor.area}
-            </p>
-          )}
-          {!item.available && <p className="t-card mt-3 text-danger">Sold out right now. Check back later today.</p>}
-        </header>
-
+        <div className="swipe-fade"><div className="cascade" style={{ "--i": 4 } as CSSProperties}>
         <dl className="grid grid-cols-3 divide-x divide-line rounded-[var(--radius-card)] bg-tint py-3.5 text-center">
           {[
             { icon: Star, k: `${item.ratingCount} reviews`, v: item.rating.toFixed(1), star: true },
@@ -116,7 +135,9 @@ function Detail({ item }: { item: MenuItem }) {
             </div>
           ))}
         </dl>
+        </div></div>
 
+        <div className="swipe-fade"><div className="cascade flex flex-col gap-6" style={{ "--i": 5 } as CSSProperties}>
         <section aria-labelledby="about-h" className="flex flex-col gap-1.5">
           <h2 id="about-h" className="t-section text-ink">
             About this dish
@@ -163,25 +184,25 @@ function Detail({ item }: { item: MenuItem }) {
           <textarea id="note" value={note} onChange={(e) => setNote(e.target.value.slice(0, 160))} rows={3} placeholder="Less pepper, no onions, extra stew" className={cx(inputClass, "py-3")} />
           <span className="t-support self-end text-muted-ink">{note.length}/160</span>
         </div>
+        </div></div>
 
         {/* Sticky on phones, inline on desktop */}
-        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-line bg-surface/95 px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 backdrop-blur md:static md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
-          <Stepper qty={qty} onChange={setQty} name={item.name} />
-          <Button
-            size="lg"
-            className="vt-cta flex-1 whitespace-nowrap !px-3"
-            disabled={!item.available}
-            onClick={() => {
-              dispatch({ type: "addToCart", itemId: item.id, qty, optionIds, note: note.trim() });
-              toast(`${qty}x ${item.name} added to cart`);
-              goBack(router);
-            }}
-          >
-            Add to cart · <span key={price * qty} className="tabular animate-tick inline-block">{naira(price * qty)}</span>
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-line bg-surface px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 md:static md:border-0 md:bg-transparent md:p-0">
+          <Link ref={bag} href="/cart" transitionTypes={["push"]} aria-label={count ? `Cart, ${count} ${count === 1 ? "item" : "items"}` : "Cart, empty"} className="relative grid size-[52px] shrink-0 place-items-center rounded-full bg-well text-green transition-transform active:scale-95">
+            <span key={count} className={cx("grid size-full place-items-center overflow-hidden rounded-full", adding === "landed" && "bag-catch")}>
+              {lastIn ? <span className="relative size-10 overflow-hidden rounded-full"><Image src={lastIn.photo.src} alt="" fill sizes="(min-width: 768px) 460px, 300px" loading="eager" className="object-cover" /></span> : <ShoppingBag className="size-[22px]" aria-hidden />}
+            </span>
+            {count > 0 && <span key={`n${count}`} className={cx("tabular absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-orange-strong px-1 text-[11px] font-semibold text-white ring-2 ring-surface", adding === "landed" && "animate-pop")}>{count}</span>}
+          </Link>
+          <Button size="lg" className="vt-cta flex-1 whitespace-nowrap !px-3" disabled={!item.available} onClick={add}>
+            {adding === "landed" ? (
+              <span key="in" className="animate-tick inline-flex items-center gap-2"><Check className="size-[18px]" strokeWidth={2.6} aria-hidden /> Added to cart</span>
+            ) : (
+              <>Add to cart · <span key={price * qty} className="tabular animate-tick inline-block">{naira(price * qty)}</span></>
+            )}
           </Button>
+          <span role="status" className="sr-only">{adding === "landed" ? `${qty} ${item.name} added to cart` : ""}</span>
         </div>
-      </div>
-    </main>
-    </ViewTransition>
+    </div>
   );
 }

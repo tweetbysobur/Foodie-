@@ -1,6 +1,6 @@
 /**
  * Back, animated. React skips view transitions on browser history moves, so the
- * in-app back buttons run their own: a dish folds into the card it came from,
+ * in-app back buttons run their own: a dish folds into its card,
  * any other page slides away. Falls back to a plain back.
  */
 type Router = { back: () => void; push: (href: string, options?: { transitionTypes?: string[] }) => void };
@@ -35,7 +35,7 @@ export function goBack(router: Router) {
   const dish = from.dataset.unfolded !== undefined ? from.querySelector<HTMLElement>("[data-dish]") : null;
   if (dish) {
     name(dish, "back-dish", "unfold");
-    name(dish.querySelector<HTMLElement>("[data-dish-photo]"), "back-photo", "unfold-photo");
+    name(dish.querySelector<HTMLElement>("[data-active-photo]"), "back-photo", "plate-down");
   } else name(from, "back-from", "back-from");
 
   running = true;
@@ -55,7 +55,7 @@ export function goBack(router: Router) {
     const card = dish && [...to.querySelectorAll<HTMLElement>(`[data-dish="${dish.dataset.dish}"]`)].find((el) => visible(el) && onScreen(el));
     if (card) {
       name(card, "back-dish", "unfold");
-      name(card.querySelector<HTMLElement>("[data-dish-photo]"), "back-photo", "unfold-photo");
+      name(card.querySelector<HTMLElement>("[data-dish-photo]"), "back-photo", "plate-down");
     }
     name(to, "back-to", dish ? "back-under" : "back-to");
   });

@@ -310,18 +310,16 @@ select {
 ::view-transition-group(.unfold) { animation-duration: 0.46s; animation-timing-function: var(--move); overflow: clip; border-radius: 28px; z-index: 2; background: var(--color-cream); }
 ::view-transition-old(.unfold) { animation: vt-fade-out 0.14s ease-out both; }
 ::view-transition-new(.unfold) { animation: fade 0.26s ease-out 0.08s both; }
-::view-transition-group(.unfold-photo) { animation-duration: 0.46s; animation-timing-function: var(--move); overflow: clip; border-radius: 16px; z-index: 3; }
-::view-transition-image-pair(.unfold-photo) { isolation: auto; }
-::view-transition-old(.unfold-photo), ::view-transition-new(.unfold-photo) { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; }
-::view-transition-old(.unfold-photo) { animation: none; }
-::view-transition-new(.unfold-photo) { animation: fade 0.24s ease-out both; }
-html:active-view-transition-type(unfold) .vt-dish-sheet { view-transition-name: dish-sheet; }
-html:active-view-transition-type(unfold) .vt-hero-actions { view-transition-name: hero-actions; }
-::view-transition-group(dish-sheet) { z-index: 4; }
-::view-transition-new(dish-sheet) { animation: vt-sheet 0.46s var(--move) 0.1s both; }
-::view-transition-group(hero-actions) { z-index: 5; }
-::view-transition-new(hero-actions) { animation: fade 0.2s ease-out 0.28s both; }
-@keyframes vt-sheet { from { transform: translateY(120px); opacity: 0; } }
+/* The browser copies an element's blur onto its moving layer, which would smear the order bar underneath */
+::view-transition-group(tabbar) { backdrop-filter: none !important; }
+/* Its photo rounds off on the way, and arrives as the food on the plate */
+::view-transition-group(.plate-up), ::view-transition-group(.plate-down) { animation-duration: 0.5s; animation-timing-function: var(--move); overflow: clip; z-index: 3; }
+::view-transition-image-pair(.plate-up), ::view-transition-image-pair(.plate-down) { isolation: auto; overflow: clip; animation: round-off 0.5s var(--move) both; }
+::view-transition-image-pair(.plate-down) { animation-direction: reverse; animation-timing-function: cubic-bezier(1, 0, 0.68, 0.28); }
+@keyframes round-off { from { border-radius: 16px; } to { border-radius: 50%; } }
+::view-transition-old(.plate-up), ::view-transition-new(.plate-up), ::view-transition-old(.plate-down), ::view-transition-new(.plate-down) { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; }
+::view-transition-old(.plate-up), ::view-transition-old(.plate-down) { animation: none; }
+::view-transition-new(.plate-up), ::view-transition-new(.plate-down) { animation: fade 0.24s ease-out both; }
 
 /* A placed order rises over checkout */
 ::view-transition-new(.page-rise) { animation: vt-rise 0.5s var(--move) both; }
@@ -381,14 +379,41 @@ html:active-view-transition-type(unfold) .vt-hero-actions { view-transition-name
 .sheet-leaving > div { animation: sheet-out 0.2s ease-in both; }
 @keyframes sheet-out { to { transform: translateY(100%); } }
 
-/* The dish photo drifts slower than the page, where the browser can do it for free */
-.hero-photo { overflow: clip; }
-@supports (animation-timeline: scroll()) {
-  @media (max-width: 767px) {
-    .hero-photo > * { animation: drift linear both; animation-timeline: scroll(root); animation-range: 0 380px; }
-  }
+/* ---------- The dish stage ----------
+   --swipe is set by dish-stage.tsx: 0 at rest, 1 halfway between two dishes. */
+[data-dish] { --swipe: 0; }
+.plate-land { animation: plate-land 0.62s var(--move) backwards; }
+@keyframes plate-land { from { opacity: 0; transform: scale(1.75); } 45% { opacity: 1; } }
+.plate-shadow { position: absolute; inset: 6% 5% -3%; border-radius: 50%; background: rgb(24 52 40 / 0.3); filter: blur(22px); }
+.plate-shadow-land { animation: fade 0.4s ease-out 0.34s backwards; }
+.plate-well { box-shadow: inset 0 5px 12px rgb(12 30 22 / 0.42), inset 0 -2px 5px rgb(255 255 255 / 0.12); pointer-events: none; }
+/* Opened straight from a link there is no card to come from, so the food drops onto the plate */
+:not([data-unfolded]) > [data-dish] .dish-stage .food-drop { animation: food-drop 0.42s var(--out) 0.36s backwards; }
+@keyframes food-drop { from { opacity: 0; transform: scale(1.18); } }
+/* Plates roll as they pass, driven by the scroll itself */
+@supports (animation-timeline: view(inline)) {
+  .plate-roll { animation: roll linear both; animation-timeline: view(inline); }
 }
-@keyframes drift { to { transform: translateY(90px) scale(1.06); } }
+@keyframes roll { from { transform: rotate(60deg) scale(0.9); } 50% { transform: none; } to { transform: rotate(-60deg) scale(0.9); } }
+
+/* On wide screens the next dish fades out at the edge of its column */
+@media (min-width: 768px) { .stage-track { mask-image: linear-gradient(to right, transparent, #000 11%, #000 89%, transparent); } }
+
+.swipe-fade { opacity: calc(1 - var(--swipe) * 1.5); }
+.cascade { display: block; animation: settle 0.42s var(--out) calc(var(--i, 0) * 45ms) backwards; }
+.cascade.flex { display: flex; }
+[data-unfolded] .cascade { animation-delay: calc(var(--i, 0) * 45ms + 240ms); }
+
+/* Ingredients drift in from beyond the plate, hang there, and scatter with a swipe */
+.ingredient { translate: calc(var(--ox) * var(--swipe) * 0.7) calc(var(--oy) * var(--swipe) * 0.7); opacity: calc(1 - var(--swipe) * 1.2); rotate: var(--turn); }
+.ingredient-float { animation: drift-in 0.7s var(--move) calc(var(--i) * 60ms + 60ms) backwards, hang 5.5s ease-in-out calc(var(--i) * -900ms) infinite alternate; }
+[data-unfolded] .ingredient-float { animation-delay: calc(var(--i) * 70ms + 420ms), calc(var(--i) * -900ms); }
+.ingredient img { filter: drop-shadow(0 7px 6px rgb(24 52 40 / 0.26)); }
+@keyframes drift-in { from { opacity: 0; translate: var(--ox) var(--oy); rotate: -70deg; } }
+@keyframes hang { from { transform: translateY(-3px) rotate(-3deg); } to { transform: translateY(4px) rotate(4deg); } }
+
+.bag-catch { animation: bag-catch 0.42s var(--out); }
+@keyframes bag-catch { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 70% { transform: scale(0.95); } }
 
 /* Order placed */
 .placed-photos > * { animation: plate-in 0.62s var(--move) 0.16s backwards; }
@@ -407,5 +432,5 @@ html:active-view-transition-type(unfold) .vt-hero-actions { view-transition-name
   ::view-transition-group(*) { animation: none !important; }
   ::view-transition-old(*) { animation: vt-fade-out 0.12s both !important; }
   ::view-transition-new(*) { animation: fade 0.16s both !important; }
-  .hero-photo > *, .step-now { animation: none !important; }
+  .step-now, .plate-roll, .ingredient-float { animation: none !important; }
 }

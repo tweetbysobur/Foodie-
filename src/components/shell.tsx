@@ -344,17 +344,9 @@ function Welcome() {
   );
 }
 
-/** On phones with a notch, stops scrolled content showing behind the clock. A dish photo stays full height until it scrolls away. */
+/** On phones with a notch, stops scrolled content showing behind the clock. */
 function StatusBarCover() {
-  const dish = usePathname().startsWith("/food/");
-  const [past, setPast] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setPast(window.scrollY > 280);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  return <div aria-hidden className={cx("vt-statusbar pointer-events-none fixed inset-x-0 top-0 z-20 h-[env(safe-area-inset-top)] bg-cream transition-opacity duration-200 md:hidden", dish && !past && "opacity-0")} />;
+  return <div aria-hidden className="vt-statusbar pointer-events-none fixed inset-x-0 top-0 z-20 h-[env(safe-area-inset-top)] bg-cream md:hidden" />;
 }
 
 export function AppShell({ children }: { children: ReactNode }) {

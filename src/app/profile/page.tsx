@@ -1,5 +1,6 @@
 "use client";
 
+import { INGREDIENT_CREDITS } from "@/lib/ingredients";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
@@ -193,13 +194,13 @@ export default function ProfilePage() {
       )}
       {sheet === "credits" && (
         <Sheet title="Photo credits" onClose={() => setSheet(null)}>
-          <p className="t-body mb-4 text-muted-ink">Dish photos come from Wikimedia Commons under open licences. We crop each one and adjust its colour.</p>
+          <p className="t-body mb-4 text-muted-ink">Dish photos come from Wikimedia Commons under open licences. We crop each one and adjust its colour. Ingredients are cut out from their backgrounds and shared under the same licences.</p>
           <ul className="flex flex-col gap-3">
-            {menu.map((m) => (
-              <li key={m.id}>
-                <span className="t-card block text-ink">{m.name}</span>
-                <a href={m.photo.credit.url} target="_blank" rel="noreferrer" className="t-support text-muted-ink underline underline-offset-2 hover:text-green">
-                  {m.photo.credit.author}, {m.photo.credit.licence}
+            {[...menu.map((m) => ({ name: m.name, ...m.photo.credit })), ...INGREDIENT_CREDITS].map((c) => (
+              <li key={c.name}>
+                <span className="t-card block text-ink">{c.name}</span>
+                <a href={c.url} target="_blank" rel="noreferrer" className="t-support text-muted-ink underline underline-offset-2 hover:text-green">
+                  {c.author}, {c.licence}
                 </a>
               </li>
             ))}
