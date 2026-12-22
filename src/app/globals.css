@@ -231,8 +231,11 @@ select {
 .animate-fade {
   animation: fade 0.2s ease-out;
 }
-.animate-page {
+.splash-line {
   animation: fade 0.5s 0.9s ease-out backwards;
+}
+.welcome-text {
+  animation: settle 0.42s 0.12s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 .animate-pop {
   animation: pop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -330,7 +333,6 @@ html:active-view-transition-type(unfold) .vt-hero-actions { view-transition-name
 .vt-tabbar { view-transition-name: tabbar; }
 .vt-statusbar { view-transition-name: statusbar; }
 .vt-toast { view-transition-name: toast; }
-.vt-bowl { view-transition-name: bowl; }
 ::view-transition-group(cta) { z-index: 8; animation-duration: 0.42s; animation-timing-function: var(--move); }
 ::view-transition-old(cta), ::view-transition-new(cta) { height: 100%; width: 100%; object-fit: none; animation-duration: 0.22s; }
 ::view-transition-new(cta):only-child { animation: vt-bar-up 0.36s var(--move) both; }
@@ -341,7 +343,7 @@ html:active-view-transition-type(unfold) .vt-hero-actions { view-transition-name
 @keyframes vt-bar-up { from { transform: translateY(130%); } }
 ::view-transition-group(statusbar) { z-index: 6; }
 ::view-transition-group(toast) { z-index: 9; }
-::view-transition-group(bowl) { animation-duration: 0.6s; animation-timing-function: var(--move); }
+::view-transition-group(.bowl) { animation-duration: 0.6s; animation-timing-function: var(--move); }
 
 /* Inside a page */
 ::view-transition-old(.swap) { animation: vt-fade-out 0.12s ease-in both; }

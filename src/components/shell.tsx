@@ -255,9 +255,9 @@ function Splash({ onDone }: { onDone: () => void }) {
       aria-label="Welcome to Foodie. Tap to continue"
       className="flex min-h-dvh w-full cursor-default flex-col items-center justify-center bg-green px-8 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-center"
     >
-      <Image src="/brand/foodie-mark-ongreen.webp" alt="" width={132} height={132} priority className="vt-bowl animate-pop" />
+      <ViewTransition name="bowl" share="bowl" default="none"><Image src="/brand/foodie-mark-ongreen.webp" alt="" width={132} height={132} priority className="animate-pop" /></ViewTransition>
       <FoodieLogo className="mt-7 text-[56px]" />
-      <span className="animate-page mt-5 font-[family-name:var(--font-body)] text-[13px] font-medium tracking-[0.05em] text-peach">Welcome back, we gat you covered</span>
+      <span className="splash-line mt-5 font-[family-name:var(--font-body)] text-[13px] font-medium tracking-[0.05em] text-peach">Welcome back, we gat you covered</span>
     </button>
   );
 }
@@ -302,10 +302,10 @@ function Welcome() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-green">
-      <header className="animate-page mx-auto flex w-full max-w-md flex-col items-center px-6 pb-9 pt-[calc(env(safe-area-inset-top)+36px)] text-center">
-        <Image src="/brand/foodie-mark-ongreen.webp" alt="" width={84} height={84} priority className="vt-bowl" />
-        <h1 className="mt-4 text-[25px] font-semibold leading-tight tracking-[-0.02em] text-white">Let&rsquo;s get you set up</h1>
-        <p className="mt-1.5 font-[family-name:var(--font-body)] text-[14px] text-peach">Tell us who you are and where to deliver.</p>
+      <header className="mx-auto flex w-full max-w-md flex-col items-center px-6 pb-9 pt-[calc(env(safe-area-inset-top)+36px)] text-center">
+        <ViewTransition name="bowl" share="bowl" default="none"><Image src="/brand/foodie-mark-ongreen.webp" alt="" width={132} height={132} priority className="size-[84px]" /></ViewTransition>
+        <h1 className="welcome-text mt-4 text-[25px] font-semibold leading-tight tracking-[-0.02em] text-white">Let&rsquo;s get you set up</h1>
+        <p className="welcome-text mt-1.5 font-[family-name:var(--font-body)] text-[14px] text-peach">Tell us who you are and where to deliver.</p>
       </header>
 
       <main className="animate-rise mx-auto flex w-full max-w-md flex-1 flex-col rounded-t-[36px] bg-surface px-5 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-7">
