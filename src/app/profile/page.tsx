@@ -58,7 +58,7 @@ function Row({ icon: Icon, label, value, onClick, href, soon }: { icon: typeof M
     );
   if (href)
     return (
-      <Link href={href} className={cx(rowBase, "hover:bg-sage/60")}>
+      <Link href={href} transitionTypes={["tab"]} className={cx(rowBase, "hover:bg-sage/60")}>
         {inner}
       </Link>
     );

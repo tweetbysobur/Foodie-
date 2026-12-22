@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { startTransition, useCallback, useEffect, useState, ViewTransition, type ReactNode } from "react";
 import { ArrowLeft, Check, Heart, House, MapPin, Pencil, Plus, ReceiptText, Search, ShoppingBag, Trash2, UserRound } from "lucide-react";
 import { naira, maskAddress } from "@/lib/format";
 import { cartTotals } from "@/lib/pricing";
@@ -42,7 +42,8 @@ export function BottomNav() {
       {totals.count > 0 && (
         <Link
           href="/cart"
-          className="pointer-events-auto mx-3 mb-2.5 flex min-h-[50px] w-[calc(100%-24px)] max-w-md items-center gap-3 rounded-full bg-green px-5 text-white shadow-float transition-transform active:scale-[0.98]"
+          transitionTypes={["push"]}
+          className="vt-cta pill-in pointer-events-auto mx-3 mb-2.5 flex min-h-[50px] w-[calc(100%-24px)] max-w-md items-center gap-3 rounded-full bg-green px-5 text-white shadow-float transition-transform active:scale-[0.98]"
         >
           <ShoppingBag key={totals.count} className="animate-bump size-[22px] shrink-0 text-orange" aria-hidden />
           <span className="t-button flex-1 text-[15px]">
@@ -51,17 +52,18 @@ export function BottomNav() {
           <span className="t-price text-[16px]">{naira(totals.subtotal)}</span>
         </Link>
       )}
-      <nav aria-label="Main" className="pointer-events-auto flex w-full justify-around border-t border-line bg-surface/96 px-2 pb-[calc(6px+env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl backdrop-saturate-150">
+      <nav aria-label="Main" className="vt-tabbar pointer-events-auto flex w-full justify-around border-t border-line bg-surface/96 px-2 pb-[calc(6px+env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl backdrop-saturate-150">
         {NAV.map(({ href, label, Icon }) => {
           const on = isActive(path, href);
           return (
             <Link
               key={href}
               href={href}
+              transitionTypes={["tab"]}
               aria-current={on ? "page" : undefined}
               className={cx("t-nav relative flex min-h-[50px] max-w-24 flex-1 flex-col items-center justify-center gap-1 transition-colors", on ? "font-semibold text-green" : "text-muted-ink hover:text-green")}
             >
-              <Icon className={cx("size-[22px]", on ? "text-green" : "text-muted")} strokeWidth={on ? 2.25 : 1.75} fill={on && label !== "Search" && label !== "Orders" ? "var(--color-sage)" : "none"} aria-hidden />
+              <Icon key={String(on)} className={cx("size-[22px]", on && "animate-tab", on ? "text-green" : "text-muted")} strokeWidth={on ? 2.25 : 1.75} fill={on && label !== "Search" && label !== "Orders" ? "var(--color-sage)" : "none"} aria-hidden />
               {label}
             </Link>
           );
@@ -77,7 +79,7 @@ export function TopNav() {
   return (
     <header className="sticky top-0 z-30 hidden border-b border-line bg-surface/95 backdrop-blur md:block">
       <div className="mx-auto flex h-[72px] max-w-6xl items-center gap-4 px-8 lg:gap-8">
-        <Link href="/" aria-label="Foodie home" className="rounded-xl">
+        <Link href="/" transitionTypes={["tab"]} aria-label="Foodie home" className="rounded-xl">
           <Logo size={40} />
         </Link>
         <nav aria-label="Main" className="flex items-center gap-1">
@@ -87,6 +89,7 @@ export function TopNav() {
               <Link
                 key={href}
                 href={href}
+                transitionTypes={["tab"]}
                 aria-current={on ? "page" : undefined}
                 className={cx("inline-flex h-10 items-center gap-2 rounded-full px-3 text-[14px] font-semibold transition-colors lg:px-4", on ? "bg-sage text-green" : "text-muted-ink hover:bg-surface hover:text-green")}
               >
@@ -96,7 +99,7 @@ export function TopNav() {
             );
           })}
         </nav>
-        <Link href="/cart" className="t-button ml-auto inline-flex h-11 items-center gap-2 rounded-full bg-green px-5 text-white transition-colors hover:bg-green-deep">
+        <Link href="/cart" transitionTypes={["push"]} className="t-button ml-auto inline-flex h-11 items-center gap-2 rounded-full bg-green px-5 text-white transition-colors hover:bg-green-deep">
           <ShoppingBag className="size-[18px] text-orange" aria-hidden />
           Cart
           {totals.count > 0 && (
@@ -252,7 +255,7 @@ function Splash({ onDone }: { onDone: () => void }) {
       aria-label="Welcome to Foodie. Tap to continue"
       className="flex min-h-dvh w-full cursor-default flex-col items-center justify-center bg-green px-8 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-center"
     >
-      <Image src="/brand/foodie-mark-ongreen.webp" alt="" width={132} height={132} priority className="animate-pop" />
+      <Image src="/brand/foodie-mark-ongreen.webp" alt="" width={132} height={132} priority className="vt-bowl animate-pop" />
       <FoodieLogo className="mt-7 text-[56px]" />
       <span className="animate-page mt-5 font-[family-name:var(--font-body)] text-[13px] font-medium tracking-[0.05em] text-peach">Welcome back, we gat you covered</span>
     </button>
@@ -287,7 +290,7 @@ function Welcome() {
   const [area, setArea] = useState("");
   const [line, setLine] = useState("");
   const [tried, setTried] = useState(false);
-  const endSplash = useCallback(() => setSplash(false), []);
+  const endSplash = useCallback(() => startTransition(() => setSplash(false)), []);
   const errors = {
     name: !name.trim() ? "Tell us your first name." : "",
     area: !area.trim() ? "Tell us your area." : "",
@@ -300,7 +303,7 @@ function Welcome() {
   return (
     <div className="flex min-h-dvh flex-col bg-green">
       <header className="animate-page mx-auto flex w-full max-w-md flex-col items-center px-6 pb-9 pt-[calc(env(safe-area-inset-top)+36px)] text-center">
-        <Image src="/brand/foodie-mark-ongreen.webp" alt="" width={84} height={84} priority />
+        <Image src="/brand/foodie-mark-ongreen.webp" alt="" width={84} height={84} priority className="vt-bowl" />
         <h1 className="mt-4 text-[25px] font-semibold leading-tight tracking-[-0.02em] text-white">Let&rsquo;s get you set up</h1>
         <p className="mt-1.5 font-[family-name:var(--font-body)] text-[14px] text-peach">Tell us who you are and where to deliver.</p>
       </header>
@@ -341,6 +344,19 @@ function Welcome() {
   );
 }
 
+/** On phones with a notch, stops scrolled content showing behind the clock. A dish photo stays full height until it scrolls away. */
+function StatusBarCover() {
+  const dish = usePathname().startsWith("/food/");
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setPast(window.scrollY > 280);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return <div aria-hidden className={cx("vt-statusbar pointer-events-none fixed inset-x-0 top-0 z-20 h-[env(safe-area-inset-top)] bg-cream transition-opacity duration-200 md:hidden", dish && !past && "opacity-0")} />;
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { state, ready } = useStore();
   if (!ready) return <div className="min-h-dvh" aria-busy="true" />;
@@ -354,6 +370,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div id="main" className="mx-auto w-full max-w-6xl md:px-8">
         {children}
       </div>
+      <StatusBarCover />
       <BottomNav />
     </>
   );

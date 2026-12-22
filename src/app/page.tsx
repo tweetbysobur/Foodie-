@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { startTransition, useMemo, useState, ViewTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, MapPin, RotateCw, Search, ShoppingBag } from "lucide-react";
 import { BANNER_CODE, checkPromo } from "@/lib/promo";
@@ -49,7 +49,7 @@ export default function HomePage() {
     <main className="pb-nav flex flex-col gap-5 pt-[calc(env(safe-area-inset-top)+12px)] md:gap-8 md:pt-10">
       {/* Who, where to, cart */}
       <header className="flex items-center gap-3 px-5 md:hidden">
-        <Link href="/profile" aria-label="Your profile" className="shrink-0 rounded-full">
+        <Link href="/profile" transitionTypes={["tab"]} aria-label="Your profile" className="shrink-0 rounded-full">
           <Avatar src={state.profile?.photo} size={42} />
         </Link>
         <button
@@ -64,7 +64,7 @@ export default function HomePage() {
             <ChevronDown className="size-3.5 shrink-0" strokeWidth={2.25} aria-hidden />
           </span>
         </button>
-        <Link href="/cart" aria-label={count ? `Cart, ${count} ${count === 1 ? "item" : "items"}` : "Cart, empty"} className="relative grid size-11 shrink-0 place-items-center rounded-full bg-tint text-green">
+        <Link href="/cart" transitionTypes={["push"]} aria-label={count ? `Cart, ${count} ${count === 1 ? "item" : "items"}` : "Cart, empty"} className="relative grid size-11 shrink-0 place-items-center rounded-full bg-tint text-green">
           <ShoppingBag className="size-5" aria-hidden />
           {count > 0 && <span className="tabular absolute -right-0.5 -top-0.5 grid size-5 place-items-center rounded-full bg-orange-strong text-[11px] font-bold text-white ring-2 ring-surface">{count}</span>}
         </Link>
@@ -72,7 +72,7 @@ export default function HomePage() {
 
       <div className="px-5 md:max-w-xl md:px-0">
         <h1 className="sr-only">Foodie home</h1>
-        <Link href="/search" aria-label="Search food and vendors" className="flex h-12 items-center gap-2.5 rounded-full bg-tint px-4 font-[family-name:var(--font-body)] text-[14px] text-muted-ink active:bg-sage">
+        <Link href="/search" transitionTypes={["tab"]} aria-label="Search food and vendors" className="flex h-12 items-center gap-2.5 rounded-full bg-tint px-4 font-[family-name:var(--font-body)] text-[14px] text-muted-ink active:bg-sage">
           <Search className="size-[18px] text-green" strokeWidth={2} aria-hidden />
           Search dishes or kitchens
         </Link>
@@ -83,7 +83,7 @@ export default function HomePage() {
         <div className="px-5 md:px-0">
           <button
             onClick={() => {
-              if (promoApplied) return router.push("/cart");
+              if (promoApplied) return router.push("/cart", { transitionTypes: ["push"] });
               dispatch({ type: "setPromo", code: BANNER_CODE });
               toast(`${BANNER_CODE} applied. 10% off at checkout`);
             }}
@@ -115,14 +115,14 @@ export default function HomePage() {
           Categories
         </h2>
         <div className="no-scrollbar flex gap-2 overflow-x-auto px-5 md:flex-wrap md:px-0" role="group" aria-label="Food categories">
-          <button onClick={() => setCat("all")} aria-pressed={cat === "all"} className={cx("h-11 shrink-0 rounded-full px-5 text-[13.5px] font-medium transition-colors duration-200", cat === "all" ? "bg-green text-white" : "bg-tint text-ink")}>
+          <button onClick={() => startTransition(() => setCat("all"))} aria-pressed={cat === "all"} className={cx("h-11 shrink-0 rounded-full px-5 text-[13.5px] font-medium transition-colors duration-200", cat === "all" ? "bg-green text-white" : "bg-tint text-ink")}>
             All
           </button>
           {(ready?.categories ?? []).map((c) => {
             const on = cat === c.id;
             const dish = ready!.menu.find((m) => m.category === c.id && m.bestSeller) ?? ready!.menu.find((m) => m.category === c.id);
             return (
-              <button key={c.id} onClick={() => setCat(on ? "all" : c.id)} aria-pressed={on} className={cx("flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full pl-1.5 pr-4 text-[13.5px] font-medium transition-colors duration-200", on ? "bg-green text-white" : "bg-tint text-ink")}>
+              <button key={c.id} onClick={() => startTransition(() => setCat(on ? "all" : c.id))} aria-pressed={on} className={cx("flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full pl-1.5 pr-4 text-[13.5px] font-medium transition-colors duration-200", on ? "bg-green text-white" : "bg-tint text-ink")}>
                 {dish && <FoodImage photo={dish.photo} sizes="32px" decorative className="size-8 rounded-full" />}
                 {c.label}
               </button>
@@ -137,7 +137,7 @@ export default function HomePage() {
           <h2 id="dishes-h" className="t-section text-ink">
             {cat === "all" ? "Best sellers" : catLabel}
           </h2>
-          <Link href="/search" className="text-[13px] font-medium text-green">
+          <Link href="/search" transitionTypes={["tab"]} className="text-[13px] font-medium text-green">
             See all
           </Link>
         </div>
@@ -156,11 +156,13 @@ export default function HomePage() {
             <Empty compact title={`No ${catLabel?.toLowerCase()} nearby yet`} body="Kitchens near you do not cook this today. Try another category." />
           </div>
         ) : (
+          <ViewTransition key={cat} enter="swap" exit="swap" default="none">
           <div className="no-scrollbar flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 lg:grid-cols-4">
             {shown.map((m, i) => (
               <FoodCard key={m.id} item={m} priority={i < 3} className="w-[244px] shrink-0 snap-start md:w-auto" />
             ))}
           </div>
+          </ViewTransition>
         )}
       </section>
 
@@ -191,7 +193,7 @@ export default function HomePage() {
                       if (!item.available) return toast(`${item.name} is sold out right now`, "error");
                       const optionIds = item.options.flatMap((g) => g.choices).filter((c) => line.optionLabels.includes(c.label)).map((c) => c.id);
                       dispatch({ type: "addToCart", itemId: item.id, qty: line.qty, optionIds, note: line.note });
-                      router.push("/cart");
+                      router.push("/cart", { transitionTypes: ["push"] });
                     }}
                   >
                     <RotateCw className="size-[18px]" aria-hidden />
@@ -211,7 +213,7 @@ export default function HomePage() {
           </h2>
           <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
             {ready.vendors.map((v) => (
-              <VendorCard key={v.id} vendor={v} menu={ready.menu} onClick={() => router.push(`/search?kitchen=${v.id}`)} />
+              <VendorCard key={v.id} vendor={v} menu={ready.menu} onClick={() => router.push(`/search?kitchen=${v.id}`, { transitionTypes: ["push"] })} />
             ))}
           </div>
         </section>

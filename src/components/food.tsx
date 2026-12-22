@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { ChevronRight, Clock, Flame, MapPin, Star } from "lucide-react";
 import type { MenuItem, Vendor } from "@/lib/types";
 import { naira } from "@/lib/format";
@@ -56,9 +57,12 @@ export function FoodCard({ item, priority, className, heart }: { item: MenuItem;
   const fav = useFavourite();
   const vendor = vendors.get(item.vendorId);
   return (
-    <article className={cx("relative flex flex-col rounded-[var(--radius-card)] bg-tint p-2", className)}>
-      <Link href={`/food/${item.id}`} className="flex flex-1 flex-col rounded-[16px]" aria-label={`${item.name} from ${vendor?.name}, ${naira(item.price)}`}>
+    <ViewTransition name={`dish-${item.id}`} share="unfold" default="none">
+    <article data-dish={item.id} className={cx("pressable relative flex flex-col rounded-[var(--radius-card)] bg-tint p-2", className)}>
+      <Link href={`/food/${item.id}`} transitionTypes={["unfold"]} className="flex flex-1 flex-col rounded-[16px]" aria-label={`${item.name} from ${vendor?.name}, ${naira(item.price)}`}>
+        <ViewTransition name={`photo-${item.id}`} share="unfold-photo" default="none">
         <FoodImage photo={item.photo} priority={priority} sizes="(min-width: 768px) 300px, 250px" className={cx("w-full rounded-[16px]", heart ? "aspect-[1/0.86]" : "aspect-[16/10.5]", !item.available && "opacity-60")} />
+        </ViewTransition>
         <span className="t-card mt-2.5 line-clamp-1 px-1.5 text-ink">{item.name}</span>
         <span className="t-support mt-0.5 line-clamp-1 px-1.5 text-muted-ink">{vendor?.name}</span>
         {!heart && <span className="mt-1.5 block px-1.5">{item.available ? <Meta item={item} /> : <span className="t-support font-medium text-danger">Sold out</span>}</span>}
@@ -69,6 +73,7 @@ export function FoodCard({ item, priority, className, heart }: { item: MenuItem;
       </div>
       {heart && <FavButton active={fav.isFav(item.id)} onClick={() => fav.toggle(item)} name={item.name} className="absolute right-3 top-3 !size-9 bg-surface" />}
     </article>
+    </ViewTransition>
   );
 }
 
@@ -110,9 +115,12 @@ export function FoodRow({ item }: { item: MenuItem }) {
   const { vendors } = useCatalog();
   const add = useQuickAdd();
   return (
-    <article className="flex min-w-0 items-center gap-2 rounded-[var(--radius-card)] bg-tint p-2 pr-3">
-      <Link href={`/food/${item.id}`} className="flex min-w-0 flex-1 items-center gap-3.5 rounded-[16px]">
-        <FoodImage photo={item.photo} sizes="96px" className={cx("size-24 rounded-[16px]", !item.available && "opacity-60")} />
+    <ViewTransition name={`dish-${item.id}`} share="unfold" default="none">
+    <article data-dish={item.id} className="pressable flex min-w-0 items-center gap-2 rounded-[var(--radius-card)] bg-tint p-2 pr-3">
+      <Link href={`/food/${item.id}`} transitionTypes={["unfold"]} className="flex min-w-0 flex-1 items-center gap-3.5 rounded-[16px]">
+        <ViewTransition name={`photo-${item.id}`} share="unfold-photo" default="none">
+          <FoodImage photo={item.photo} sizes="96px" className={cx("size-24 rounded-[16px]", !item.available && "opacity-60")} />
+        </ViewTransition>
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="t-card truncate text-ink">{item.name}</span>
           <span className="t-support truncate text-muted-ink">{vendors.get(item.vendorId)?.name}</span>
@@ -122,6 +130,7 @@ export function FoodRow({ item }: { item: MenuItem }) {
       </Link>
       <AddButton size={36} onClick={() => add(item)} label={`Add ${item.name} to cart`} />
     </article>
+    </ViewTransition>
   );
 }
 

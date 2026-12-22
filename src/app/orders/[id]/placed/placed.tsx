@@ -18,14 +18,14 @@ export function Placed({ params }: { params: Promise<{ id: string }> }) {
   const order = state.orders.find((o) => o.id === id);
   if (!order)
     return (
-      <main className="px-5 pt-16">
-        <Empty title="Order not found" body="It may have been placed on another device." action={<Link href="/orders" className="t-button text-green">Your orders</Link>} />
+      <main className="placed-in px-5 pt-16">
+        <Empty title="Order not found" body="It may have been placed on another device." action={<Link href="/orders" transitionTypes={["tab"]} className="t-button text-green">Your orders</Link>} />
       </main>
     );
   const vendors = order.vendorIds.map((v) => catalog.vendors.get(v)?.name).filter(Boolean).join(" and ");
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center px-5 pb-10 pt-[calc(env(safe-area-inset-top)+40px)] text-center md:pt-16">
-      <div aria-hidden className="flex justify-center -space-x-8">
+      <div aria-hidden className="placed-photos flex justify-center -space-x-8">
         {order.lines.slice(0, 2).map((l, i) => {
           const item = catalog.items.get(l.itemId);
           return item ? <FoodImage key={i} photo={item.photo} sizes="150px" priority decorative className="size-[148px] rounded-[32px] ring-[5px] ring-cream" /> : null;
@@ -62,10 +62,10 @@ export function Placed({ params }: { params: Promise<{ id: string }> }) {
       )}
 
       <div className="mt-7 flex w-full flex-col gap-3">
-        <Link href={`/orders/${order.id}`} className="t-button inline-flex h-[52px] items-center justify-center rounded-full bg-green text-[15px] text-white transition-colors hover:bg-green-deep">
+        <Link prefetch href={`/orders/${order.id}`} transitionTypes={["push"]} className="t-button inline-flex h-[52px] items-center justify-center rounded-full bg-green text-[15px] text-white transition-colors hover:bg-green-deep">
           Track order
         </Link>
-        <Link href="/" className="t-button inline-flex h-[52px] items-center justify-center rounded-full bg-tint text-[15px] text-green hover:bg-sage">
+        <Link href="/" transitionTypes={["tab"]} className="t-button inline-flex h-[52px] items-center justify-center rounded-full bg-tint text-[15px] text-green hover:bg-sage">
           Back to <Wordmark className="ml-1 text-[17px]" />
         </Link>
       </div>

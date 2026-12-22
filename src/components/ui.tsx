@@ -1,8 +1,9 @@
 "use client";
 
+import { goBack } from "@/lib/go-back";
 import type { LucideIcon } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { ArrowLeft, Check, Heart, LoaderCircle, Minus, Plus, RefreshCw, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { MenuItem, Photo } from "@/lib/types";
@@ -74,7 +75,7 @@ export function Logo({ size = 36, withWord = true }: { size?: number; withWord?:
 /** Every dish photo in the app. Rounded, filled, same grade. */
 export function FoodImage({ photo, sizes, priority, className, decorative, children }: { photo: Photo; sizes: string; priority?: boolean; className?: string; decorative?: boolean; children?: ReactNode }) {
   return (
-    <span className={cx("relative block shrink-0 overflow-hidden bg-well", className)}>
+    <span data-dish-photo className={cx("relative block shrink-0 overflow-hidden bg-well", className)}>
       <Image src={photo.src} alt={decorative ? "" : photo.alt} fill sizes={sizes} priority={priority} className="object-cover" />
       {children}
     </span>
@@ -242,7 +243,7 @@ export function BackButton({ className }: { className?: string }) {
   const router = useRouter();
   return (
     <button
-      onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))}
+      onClick={() => goBack(router)}
       aria-label="Go back"
       className={cx("grid size-11 shrink-0 place-items-center rounded-full bg-tint text-green transition-transform active:scale-95", className)}
     >
@@ -268,9 +269,16 @@ export function PageHeader({ title, subtitle, right, back = true }: { title: str
 
 export function Sheet({ title, onClose, children, footer }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [leaving, setLeaving] = useState(false);
+  const close = useCallback(() => setLeaving(true), []); // slides away first, onClose runs when it is gone
+  useEffect(() => {
+    if (!leaving) return;
+    const t = setTimeout(onClose, 200);
+    return () => clearTimeout(t);
+  }, [leaving, onClose]);
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -280,9 +288,9 @@ export function Sheet({ title, onClose, children, footer }: { title: string; onC
       document.body.style.overflow = prev;
       opener?.focus?.();
     };
-  }, [onClose]);
+  }, [close]);
   return (
-    <div className="animate-fade fixed inset-0 z-40 flex items-end justify-center bg-ink/45 md:items-center md:p-6" onClick={onClose}>
+    <div className={cx("animate-fade fixed inset-0 z-40 flex items-end justify-center bg-ink/45 md:items-center md:p-6", leaving && "sheet-leaving")} onClick={close}>
       <div
         ref={ref}
         tabIndex={-1}
@@ -295,7 +303,7 @@ export function Sheet({ title, onClose, children, footer }: { title: string; onC
         <div aria-hidden className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-line md:hidden" />
         <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-3 md:pt-5">
           <h2 className="t-section text-ink">{title}</h2>
-          <button onClick={onClose} aria-label="Close" className="grid size-10 place-items-center rounded-full bg-well text-green transition-colors hover:bg-sage">
+          <button onClick={close} aria-label="Close" className="grid size-10 place-items-center rounded-full bg-well text-green transition-colors hover:bg-sage">
             <X className="size-5" />
           </button>
         </div>

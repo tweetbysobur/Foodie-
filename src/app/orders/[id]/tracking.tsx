@@ -28,7 +28,7 @@ export function Tracking({ params }: { params: Promise<{ id: string }> }) {
     return (
       <main className="flex flex-col gap-6 px-5 pt-[calc(env(safe-area-inset-top)+16px)] md:px-0 md:pt-10">
         <PageHeader title="Order" />
-        <Empty title="Order not found" body="It may have been placed on another device." action={<Link href="/orders" className="t-button text-green">All orders</Link>} />
+        <Empty title="Order not found" body="It may have been placed on another device." action={<Link href="/orders" transitionTypes={["tab"]} className="t-button text-green">All orders</Link>} />
       </main>
     );
 
@@ -70,9 +70,9 @@ export function Tracking({ params }: { params: Promise<{ id: string }> }) {
                 const current = i === v.index && v.kind === "active";
                 const last = i === STATUS_STEPS.length - 1;
                 return (
-                  <li key={step.id} aria-current={current ? "step" : undefined} className={cx("relative flex items-start gap-3.5", !last && "min-h-[52px]")}>
+                  <li key={step.id} aria-current={current ? "step" : undefined} style={{ "--i": i } as React.CSSProperties} className={cx("step-in relative flex items-start gap-3.5", !last && "min-h-[52px]")}>
                     {!last && <span aria-hidden className={cx("absolute left-[17px] top-[40px] h-[calc(100%-44px)] w-0.5 rounded-full", done ? "bg-green" : "bg-line")} />}
-                    <span className={cx("grid size-9 shrink-0 place-items-center rounded-full transition-colors", done ? "bg-green text-white" : current ? "bg-orange-strong text-white" : "bg-well text-muted-ink")}>
+                    <span className={cx("grid size-9 shrink-0 place-items-center rounded-full transition-colors", done ? "bg-green text-white" : current ? "step-now bg-orange-strong text-white" : "bg-well text-muted-ink")}>
                       {done ? <Check className="size-5" strokeWidth={2.5} aria-hidden /> : <Icon className="size-[18px]" strokeWidth={1.75} aria-hidden />}
                     </span>
                     <span className={cx("pt-[8px] text-[14px]", current || done ? "font-semibold text-ink" : "text-muted-ink")}>

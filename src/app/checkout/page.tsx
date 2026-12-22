@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Banknote, Check, CircleCheck, CreditCard, Landmark, MapPin, ShieldCheck, Tag } from "lucide-react";
 import { naira, maskAddress } from "@/lib/format";
 import { cartTotals, optionLabels, unitPrice } from "@/lib/pricing";
@@ -31,7 +31,10 @@ export default function CheckoutPage() {
   const [promoError, setPromoError] = useState("");
   const [addrOpen, setAddrOpen] = useState(false);
   const [tried, setTried] = useState(false);
-  const [placing, setPlacing] = useState(false);
+  // Frozen while the order goes out, so nothing on screen changes as the cart empties
+  const [sent, setSent] = useState<{ cart: typeof state.cart; promoCode: typeof state.promoCode; t: ReturnType<typeof cartTotals> } | null>(null);
+  const placing = sent !== null;
+  useEffect(() => () => setSent(null), []);
 
   if (catalog.state.status !== "ready")
     return (
@@ -43,11 +46,13 @@ export default function CheckoutPage() {
     return (
       <main className="flex flex-col gap-6 px-5 pt-[calc(env(safe-area-inset-top)+16px)] md:px-0 md:pt-10">
         <PageHeader title="Checkout" />
-        <Empty title="Nothing to check out" body="Your cart is empty." action={<Link href="/" className="t-button text-green">Browse food</Link>} />
+        <Empty title="Nothing to check out" body="Your cart is empty." action={<Link href="/" transitionTypes={["tab"]} className="t-button text-green">Browse food</Link>} />
       </main>
     );
 
-  const t = cartTotals(state.cart, catalog.items, catalog.vendors, state.promoCode, state.orders.length);
+  const cart = sent?.cart ?? state.cart;
+  const promoCode = sent ? sent.promoCode : state.promoCode;
+  const t = sent?.t ?? cartTotals(state.cart, catalog.items, catalog.vendors, state.promoCode, state.orders.length);
   const vendorFees = t.vendorIds.map((id) => ({ name: catalog.vendors.get(id)?.name ?? "Vendor", fee: catalog.vendors.get(id)?.deliveryFee ?? 0 }));
   const errors = {
     name: !name.trim() ? "Enter the name the rider should ask for." : "",
@@ -64,7 +69,7 @@ export default function CheckoutPage() {
       document.querySelector('[aria-invalid="true"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    setPlacing(true);
+    setSent({ cart: state.cart, promoCode: state.promoCode, t });
     const id = newId();
     const order: Order = {
       id,
@@ -85,7 +90,7 @@ export default function CheckoutPage() {
       placedAt: Date.now(),
       etaMinutes: [etaLo, etaHi],
     };
-    router.replace(`/orders/${id}/placed`);
+    router.replace(`/orders/${id}/placed`, { transitionTypes: ["done"] });
     dispatch({ type: "placeOrder", order });
     if (state.profile && !state.profile.phone) dispatch({ type: "updateProfile", patch: { phone: phone.trim() } });
   };
@@ -188,7 +193,7 @@ export default function CheckoutPage() {
               <div key={vid} className="flex flex-col gap-2">
                 <p className="t-support font-medium text-muted-ink">From {catalog.vendors.get(vid)?.name}</p>
                 <ul className="flex flex-col gap-2">
-                  {state.cart
+                  {cart
                     .filter((l) => catalog.items.get(l.itemId)?.vendorId === vid)
                     .map((l) => {
                       const item = catalog.items.get(l.itemId)!;
@@ -222,11 +227,11 @@ export default function CheckoutPage() {
             <h2 id="promo-h" className="t-section text-ink">
               Promo code
             </h2>
-            {state.promoCode && t.discount > 0 ? (
+            {promoCode && t.discount > 0 ? (
               <div className="flex items-center gap-3 rounded-[var(--radius-tile)] bg-sage px-4 py-3" role="status">
                 <CircleCheck className="size-5 shrink-0 text-green" aria-hidden />
                 <span className="t-body min-w-0 flex-1 text-ink">
-                  <strong className="font-semibold">{state.promoCode}</strong> applied. You save <span className="tabular font-semibold">{naira(t.discount)}</span>.
+                  <strong className="font-semibold">{promoCode}</strong> applied. You save <span className="tabular font-semibold">{naira(t.discount)}</span>.
                 </span>
                 <button onClick={() => dispatch({ type: "setPromo", code: null })} className="t-button min-h-11 shrink-0 text-green">
                   Remove
@@ -276,10 +281,10 @@ export default function CheckoutPage() {
             )}
           </section>
 
-          <Summary totals={t} promoCode={state.promoCode} vendorFees={vendorFees} />
+          <Summary totals={t} promoCode={promoCode} vendorFees={vendorFees} />
 
           <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 backdrop-blur md:static md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
-            <Button size="lg" className="w-full" onClick={place} loading={placing}>
+            <Button size="lg" className="vt-cta w-full" onClick={place} loading={placing}>
               {placing ? "Placing order" : <>Place order · <span className="tabular">{naira(t.total)}</span></>}
             </Button>
           </div>

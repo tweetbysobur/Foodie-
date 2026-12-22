@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, ViewTransition } from "react";
 import { Bike, Check, Clock, MapPin, Star } from "lucide-react";
+import { goBack } from "@/lib/go-back";
 import { naira } from "@/lib/format";
 import { unitPrice } from "@/lib/pricing";
 import type { MenuItem } from "@/lib/types";
@@ -36,7 +37,7 @@ export function FoodDetail({ id }: { id: string }) {
   if (!item)
     return (
       <div className="px-5 pt-16">
-        <Empty title="Dish not found" body="It may have been taken off the menu." action={<Link href="/" className="t-button text-green">Back to home</Link>} />
+        <Empty title="Dish not found" body="It may have been taken off the menu." action={<Link href="/" transitionTypes={["tab"]} className="t-button text-green">Back to home</Link>} />
       </div>
     );
   return <Detail key={item.id} item={item} />;
@@ -60,20 +61,25 @@ function Detail({ item }: { item: MenuItem }) {
   };
 
   return (
-    <main className="pb-[calc(112px+env(safe-area-inset-bottom))] md:grid md:grid-cols-[1.05fr_1fr] md:gap-12 md:pb-20 md:pt-10">
+    <ViewTransition name={`dish-${item.id}`} share="unfold" default="none">
+    <main data-dish={item.id} className="bg-cream pb-[calc(112px+env(safe-area-inset-bottom))] md:grid md:grid-cols-[1.05fr_1fr] md:gap-12 md:pb-20 md:pt-10">
       {/* Photo: edge to edge on phones, framed on desktop */}
       <div className="relative md:sticky md:top-[104px] md:self-start">
+        <ViewTransition name={`photo-${item.id}`} share="unfold-photo" default="none">
+        <div data-dish-photo className="hero-photo">
         <FoodImage photo={item.photo} sizes="(min-width: 768px) 55vw, 100vw" priority className="aspect-[1/0.92] w-full md:aspect-square md:rounded-[28px]">
           {/* Keeps the status bar readable over a bright plate */}
           <span aria-hidden className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-green-deep/60 to-transparent md:hidden" />
         </FoodImage>
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4 pt-[calc(env(safe-area-inset-top)+12px)] md:hidden">
+        </div>
+        </ViewTransition>
+        <div className="vt-hero-actions absolute inset-x-0 top-0 flex items-center justify-between p-4 pt-[calc(env(safe-area-inset-top)+12px)] md:hidden">
           <BackButton />
           <FavButton active={fav.isFav(item.id)} onClick={() => fav.toggle(item)} name={item.name} className="bg-surface" />
         </div>
       </div>
 
-      <div className="relative -mt-7 flex flex-col gap-6 rounded-t-[28px] bg-cream px-5 pt-5 md:mt-0 md:px-0 md:pt-0">
+      <div className="vt-dish-sheet relative -mt-7 flex flex-col gap-6 rounded-t-[28px] bg-cream px-5 pt-5 md:mt-0 md:px-0 md:pt-0">
         <header>
           <div className="mb-4 hidden md:block">
             <BackButton />
@@ -163,19 +169,19 @@ function Detail({ item }: { item: MenuItem }) {
           <Stepper qty={qty} onChange={setQty} name={item.name} />
           <Button
             size="lg"
-            className="flex-1 whitespace-nowrap !px-3"
+            className="vt-cta flex-1 whitespace-nowrap !px-3"
             disabled={!item.available}
             onClick={() => {
               dispatch({ type: "addToCart", itemId: item.id, qty, optionIds, note: note.trim() });
               toast(`${qty}x ${item.name} added to cart`);
-              if (history.length > 1) router.back();
-              else router.push("/");
+              goBack(router);
             }}
           >
-            Add to cart · <span className="tabular">{naira(price * qty)}</span>
+            Add to cart · <span key={price * qty} className="tabular animate-tick inline-block">{naira(price * qty)}</span>
           </Button>
         </div>
       </div>
     </main>
+    </ViewTransition>
   );
 }

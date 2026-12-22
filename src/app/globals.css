@@ -198,12 +198,6 @@ select {
     opacity: 0;
   }
 }
-/* Opacity only: a transform here would make fixed bottom bars position against the page wrapper */
-@keyframes page-in {
-  from {
-    opacity: 0;
-  }
-}
 @keyframes pop {
   0% {
     transform: scale(1);
@@ -238,7 +232,7 @@ select {
   animation: fade 0.2s ease-out;
 }
 .animate-page {
-  animation: page-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: fade 0.5s 0.9s ease-out backwards;
 }
 .animate-pop {
   animation: pop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -280,3 +274,133 @@ select {
 .tile-green { background: var(--color-well); color: var(--color-green); }
 .tile-orange { background: var(--color-well); color: var(--color-orange-strong); }
 .tile-quiet { background: transparent; color: var(--color-muted-ink); }
+
+/* ---------- Motion ----------
+   One spring-like curve for things that travel, short fades for things that only change.
+   Page moves are chosen in template.tsx. Everything here runs on transform, opacity or clip. */
+:root { --move: cubic-bezier(0.32, 0.72, 0, 1); --out: cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+::view-transition { pointer-events: none; }
+
+/* Going deeper: the new page pushes in, the old one falls back. Going back reverses it. */
+::view-transition-new(.page-push) { animation: vt-in-right 0.44s var(--move) both; box-shadow: -12px 0 40px rgb(24 52 40 / 0.14); }
+::view-transition-old(.page-push) { animation: vt-out-left 0.44s var(--move) both; }
+::view-transition-group(back-from) { z-index: 1; }
+::view-transition-old(back-from) { animation: vt-out-right 0.4s var(--move) both; box-shadow: -12px 0 40px rgb(24 52 40 / 0.14); }
+::view-transition-new(.back-to) { animation: vt-from-left 0.4s var(--move) both; }
+::view-transition-new(.back-under) { animation: vt-from-under 0.44s var(--move) both; }
+@keyframes vt-out-right { to { transform: translateX(100%); } }
+@keyframes vt-from-left { from { transform: translateX(-28%); opacity: 0.45; } }
+@keyframes vt-from-under { from { transform: scale(0.94); opacity: 0.35; } }
+@keyframes vt-in-right { from { transform: translateX(100%); } }
+@keyframes vt-out-left { to { transform: translateX(-28%); opacity: 0.45; } }
+
+/* Between tabs: same level, so no direction. A quick fade through. */
+::view-transition-old(.page-tab) { animation: vt-fade-out 0.11s ease-in both; }
+::view-transition-new(.page-tab) { animation: vt-tab-in 0.28s var(--out) 0.07s both; }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-tab-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* A dish card unfolds into its page, and folds back into the same card */
+::view-transition-old(.page-under) { animation: vt-under 0.46s var(--move) both; }
+@keyframes vt-under { to { transform: scale(0.94); opacity: 0.35; } }
+::view-transition-group(.unfold) { animation-duration: 0.46s; animation-timing-function: var(--move); overflow: clip; border-radius: 28px; z-index: 2; background: var(--color-cream); }
+::view-transition-old(.unfold) { animation: vt-fade-out 0.14s ease-out both; }
+::view-transition-new(.unfold) { animation: fade 0.26s ease-out 0.08s both; }
+::view-transition-group(.unfold-photo) { animation-duration: 0.46s; animation-timing-function: var(--move); overflow: clip; border-radius: 16px; z-index: 3; }
+::view-transition-image-pair(.unfold-photo) { isolation: auto; }
+::view-transition-old(.unfold-photo), ::view-transition-new(.unfold-photo) { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; }
+::view-transition-old(.unfold-photo) { animation: none; }
+::view-transition-new(.unfold-photo) { animation: fade 0.24s ease-out both; }
+html:active-view-transition-type(unfold) .vt-dish-sheet { view-transition-name: dish-sheet; }
+html:active-view-transition-type(unfold) .vt-hero-actions { view-transition-name: hero-actions; }
+::view-transition-group(dish-sheet) { z-index: 4; }
+::view-transition-new(dish-sheet) { animation: vt-sheet 0.46s var(--move) 0.1s both; }
+::view-transition-group(hero-actions) { z-index: 5; }
+::view-transition-new(hero-actions) { animation: fade 0.2s ease-out 0.28s both; }
+@keyframes vt-sheet { from { transform: translateY(120px); opacity: 0; } }
+
+/* A placed order rises over checkout */
+::view-transition-new(.page-rise) { animation: vt-rise 0.5s var(--move) both; }
+::view-transition-group(.page-rise) { z-index: 2; }
+@keyframes vt-rise { from { transform: translateY(100%); } }
+
+/* Pieces that outlive the page: one main button that changes its words, the tab bar, the toast */
+.vt-cta { view-transition-name: cta; }
+.vt-tabbar { view-transition-name: tabbar; }
+.vt-statusbar { view-transition-name: statusbar; }
+.vt-toast { view-transition-name: toast; }
+.vt-bowl { view-transition-name: bowl; }
+::view-transition-group(cta) { z-index: 8; animation-duration: 0.42s; animation-timing-function: var(--move); }
+::view-transition-old(cta), ::view-transition-new(cta) { height: 100%; width: 100%; object-fit: none; animation-duration: 0.22s; }
+::view-transition-new(cta):only-child { animation: vt-bar-up 0.36s var(--move) both; }
+::view-transition-old(cta):only-child { animation: vt-bar-up 0.26s var(--move) both reverse; }
+::view-transition-group(tabbar) { z-index: 7; }
+::view-transition-old(tabbar):only-child { animation: vt-bar-up 0.3s var(--move) both reverse; }
+::view-transition-new(tabbar):only-child { animation: vt-bar-up 0.36s var(--move) both; }
+@keyframes vt-bar-up { from { transform: translateY(130%); } }
+::view-transition-group(statusbar) { z-index: 6; }
+::view-transition-group(toast) { z-index: 9; }
+::view-transition-group(bowl) { animation-duration: 0.6s; animation-timing-function: var(--move); }
+
+/* Inside a page */
+::view-transition-old(.swap) { animation: vt-fade-out 0.12s ease-in both; }
+::view-transition-new(.swap) { animation: vt-swap 0.36s var(--out) 0.06s both; }
+@keyframes vt-swap { from { opacity: 0; transform: translateX(36px); } }
+::view-transition-old(.item-out) { animation: vt-item-out 0.24s var(--move) both; }
+@keyframes vt-item-out { to { opacity: 0; transform: translateX(-40%); } }
+::view-transition-group(.item-move) { animation-duration: 0.34s; animation-timing-function: var(--move); }
+
+/* First arrival after sign-up: sections settle in, top to bottom */
+.first-in > main > * { animation: settle 0.5s var(--out) backwards; }
+.first-in > main > :nth-child(2) { animation-delay: 60ms; }
+.first-in > main > :nth-child(3) { animation-delay: 120ms; }
+.first-in > main > :nth-child(4) { animation-delay: 180ms; }
+.first-in > main > :nth-child(n + 5) { animation-delay: 240ms; }
+@keyframes settle { from { opacity: 0; transform: translateY(18px); } }
+
+/* Cards answer the finger */
+.pressable { transition: transform 0.18s var(--out); }
+.pressable:has(> a:active) { transform: scale(0.975); }
+
+/* Numbers roll when they change; the bar pill, toast and active tab arrive with a little life */
+.animate-tick { animation: tick 0.26s var(--out); }
+@keyframes tick { from { opacity: 0; transform: translateY(0.5em); } }
+.pill-in { animation: settle 0.38s var(--move); }
+.animate-toast { animation: toast-in 0.34s var(--move); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+.animate-tab { animation: tab-on 0.34s var(--out); }
+@keyframes tab-on { from { transform: scale(0.78); } 55% { transform: scale(1.1); } }
+
+.sheet-leaving { animation: vt-fade-out 0.2s ease-in both; }
+.sheet-leaving > div { animation: sheet-out 0.2s ease-in both; }
+@keyframes sheet-out { to { transform: translateY(100%); } }
+
+/* The dish photo drifts slower than the page, where the browser can do it for free */
+.hero-photo { overflow: clip; }
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 767px) {
+    .hero-photo > * { animation: drift linear both; animation-timeline: scroll(root); animation-range: 0 380px; }
+  }
+}
+@keyframes drift { to { transform: translateY(90px) scale(1.06); } }
+
+/* Order placed */
+.placed-photos > * { animation: plate-in 0.62s var(--move) 0.16s backwards; }
+.placed-photos > :nth-child(1) { --from: -46px; --turn: -9deg; }
+.placed-photos > :nth-child(2) { --from: 46px; --turn: 9deg; animation-delay: 0.24s; }
+@keyframes plate-in { from { opacity: 0; transform: translateX(var(--from)) rotate(var(--turn)) scale(0.86); } }
+.placed-in > :not(.placed-photos) { animation: settle 0.5s var(--out) 0.34s backwards; }
+
+/* Tracking: steps arrive in order, and the live one breathes */
+.step-in { animation: settle 0.42s var(--out) calc(var(--i) * 55ms + 120ms) backwards; }
+.step-now { animation: step-now 2.2s ease-out infinite; }
+@keyframes step-now { 0% { box-shadow: 0 0 0 0 rgb(207 69 16 / 0.35); } 70%, 100% { box-shadow: 0 0 0 11px rgb(207 69 16 / 0); } }
+
+/* Less motion: keep short fades, drop all travel */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) { animation: none !important; }
+  ::view-transition-old(*) { animation: vt-fade-out 0.12s both !important; }
+  ::view-transition-new(*) { animation: fade 0.16s both !important; }
+  .hero-photo > *, .step-now { animation: none !important; }
+}

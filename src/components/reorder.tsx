@@ -26,6 +26,6 @@ export function useReorder() {
       added++;
     }
     if (skipped.length) toast(`${skipped.join(", ")} ${skipped.length === 1 ? "is" : "are"} sold out and was left out`, "error");
-    if (added) router.push("/cart");
+    if (added) router.push("/cart", { transitionTypes: ["push"] });
   };
 }

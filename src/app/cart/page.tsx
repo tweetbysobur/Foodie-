@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, startTransition, ViewTransition } from "react";
 import { Info, Trash2 } from "lucide-react";
 import { naira } from "@/lib/format";
 import { cartTotals, optionLabels, unitPrice } from "@/lib/pricing";
@@ -54,7 +54,7 @@ export default function CartPage() {
           title="Your cart is empty"
           body="Add a dish from Home or Search and it shows up here."
           action={
-            <Link href="/" className="t-button inline-flex h-11 items-center rounded-full bg-green px-5 text-white hover:bg-green-deep">
+            <Link href="/" transitionTypes={["tab"]} className="t-button inline-flex h-11 items-center rounded-full bg-green px-5 text-white hover:bg-green-deep">
               Browse food
             </Link>
           }
@@ -72,7 +72,8 @@ export default function CartPage() {
             {[...groups.entries()].map(([vendorId, lines]) => {
               const vendor = catalog.vendors.get(vendorId);
               return (
-                <section key={vendorId} aria-label={`From ${vendor?.name}`} className="flex flex-col rounded-[var(--radius-card)] bg-tint p-4">
+                <ViewTransition key={vendorId} exit="item-out" update="item-move" default="none">
+                <section aria-label={`From ${vendor?.name}`} className="flex flex-col rounded-[var(--radius-card)] bg-tint p-4">
                   <header className="mb-3.5 border-b border-line pb-3">
                     <div className="min-w-0">
                       <h2 className="t-card truncate text-ink">{vendor?.name}</h2>
@@ -87,22 +88,23 @@ export default function CartPage() {
                       const labels = optionLabels(item, l.optionIds);
                       const each = unitPrice(item, l.optionIds);
                       return (
-                        <li key={l.key} className="flex flex-col gap-1.5 [&:not(:first-child)]:pt-4">
+                        <ViewTransition key={l.key} exit="item-out" update="item-move" default="none">
+                        <li className="flex flex-col gap-1.5 [&:not(:first-child)]:pt-4">
                           <div className="flex gap-3.5">
-                            <Link href={`/food/${item.id}`} className="shrink-0 rounded-[16px]">
+                            <Link href={`/food/${item.id}`} transitionTypes={["push"]} className="shrink-0 rounded-[16px]">
                               <FoodImage photo={item.photo} sizes="76px" className="size-[76px] rounded-[16px]" />
                             </Link>
                             <div className="min-w-0 flex-1 self-center">
                               <p className="t-card truncate text-ink">{item.name}</p>
                               {labels.length > 0 && <p className="t-support line-clamp-2 text-muted-ink">{labels.join(", ")}</p>}
                               <p className="t-price mt-1 text-ink">
-                                {naira(each * l.qty)}
+                                <span key={l.qty} className="animate-tick inline-block">{naira(each * l.qty)}</span>
                                 {l.qty > 1 && <span className="t-support ml-1.5 font-normal text-muted-ink">{naira(each)} each</span>}
                               </p>
                             </div>
                             <button
                               onClick={() => {
-                                dispatch({ type: "removeLine", key: l.key });
+                                startTransition(() => dispatch({ type: "removeLine", key: l.key }));
                                 toast(`Removed ${item.name}`);
                               }}
                               aria-label={`Remove ${item.name}`}
@@ -133,21 +135,25 @@ export default function CartPage() {
                             />
                           )}
                         </li>
+                        </ViewTransition>
                       );
                     })}
                   </ul>
                 </section>
+                </ViewTransition>
               );
             })}
           </div>
 
           <aside className="flex flex-col gap-3 md:sticky md:top-[104px]" aria-label="Order summary">
             <h2 className="t-section hidden text-ink md:block">Summary</h2>
-            <Summary totals={t} promoCode={state.promoCode} vendorFees={vendorFees} />
+            <ViewTransition update="item-move" default="none">
+            <div><Summary totals={t} promoCode={state.promoCode} vendorFees={vendorFees} /></div>
+            </ViewTransition>
             {!state.promoCode && state.orders.length === 0 && <p className="t-support px-1 text-muted-ink">Have a promo code? Add it at checkout.</p>}
             <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 backdrop-blur md:static md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
-              <Button size="lg" className="w-full" onClick={() => router.push("/checkout")}>
-                Go to checkout · <span className="tabular">{naira(t.total)}</span>
+              <Button size="lg" className="vt-cta w-full" onClick={() => router.push("/checkout", { transitionTypes: ["push"] })}>
+                Go to checkout · <span key={t.total} className="tabular animate-tick inline-block">{naira(t.total)}</span>
               </Button>
             </div>
           </aside>

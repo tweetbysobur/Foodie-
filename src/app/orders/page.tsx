@@ -53,7 +53,7 @@ export default function OrdersPage() {
           title="No orders yet"
           body="Place an order and you can follow it here, then reorder it in one tap."
           action={
-            <Link href="/" className="t-button inline-flex h-11 items-center rounded-full bg-green px-5 text-white hover:bg-green-deep">
+            <Link href="/" transitionTypes={["tab"]} className="t-button inline-flex h-11 items-center rounded-full bg-green px-5 text-white hover:bg-green-deep">
               Browse food
             </Link>
           }
@@ -66,7 +66,8 @@ export default function OrdersPage() {
               {active.map(({ o, v }) => (
                 <Link
                   key={o.id}
-                  href={`/orders/${o.id}`}
+                  transitionTypes={["push"]}
+                  prefetch href={`/orders/${o.id}`}
                   className="flex flex-col gap-4 rounded-[var(--radius-card)] bg-tint p-4 transition-colors hover:bg-sage/40"
                   aria-label={`Order ${o.reference}, ${v.kind === "active" ? v.step.label : ""}. Track order`}
                 >
@@ -105,7 +106,7 @@ export default function OrdersPage() {
               <ul className="grid grid-cols-1 gap-3">
                 {past.map(({ o, v }) => (
                   <li key={o.id} className="flex items-center gap-3 rounded-[var(--radius-card)] bg-tint p-3">
-                    <Link href={`/orders/${o.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                    <Link prefetch href={`/orders/${o.id}`} transitionTypes={["push"]} className="flex min-w-0 flex-1 items-center gap-3">
                       <Thumbs order={o} />
                       <span className="min-w-0 flex-1">
                         <StatusText v={v} />

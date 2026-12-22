@@ -30,7 +30,7 @@ export default function FavouritesPage() {
           title="Start your collection"
           body="Tap the heart on any dish to keep it here. Your go-to orders, one tap away."
           action={
-            <Link href="/" className="t-button inline-flex h-11 items-center rounded-full bg-green px-5 text-white hover:bg-green-deep">
+            <Link href="/" transitionTypes={["tab"]} className="t-button inline-flex h-11 items-center rounded-full bg-green px-5 text-white hover:bg-green-deep">
               Find something tasty
             </Link>
           }
