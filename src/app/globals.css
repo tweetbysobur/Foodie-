@@ -343,6 +343,9 @@ html:active-view-transition-type(unfold) .vt-hero-actions { view-transition-name
 @keyframes vt-bar-up { from { transform: translateY(130%); } }
 ::view-transition-group(statusbar) { z-index: 6; }
 ::view-transition-group(toast) { z-index: 9; }
+/* The same picture on both screens, so it only travels: no crossfade */
+::view-transition-old(.bowl) { display: none; }
+::view-transition-new(.bowl) { width: 100%; height: 100%; animation: none; mix-blend-mode: normal; }
 ::view-transition-group(.bowl) { animation-duration: 0.6s; animation-timing-function: var(--move); }
 
 /* Inside a page */
