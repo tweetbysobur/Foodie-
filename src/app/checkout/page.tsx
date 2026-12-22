@@ -90,21 +90,21 @@ export default function CheckoutPage() {
     if (state.profile && !state.profile.phone) dispatch({ type: "updateProfile", patch: { phone: phone.trim() } });
   };
 
-  const card = "flex flex-col gap-4 rounded-[28px] bg-tint p-5";
+  const card = "flex flex-col gap-4 rounded-[var(--radius-card)] bg-tint p-4";
 
   return (
     <main className="flex flex-col gap-6 px-5 pb-[calc(124px+env(safe-area-inset-bottom))] pt-[calc(env(safe-area-inset-top)+16px)] md:px-0 md:pb-20 md:pt-10">
       <PageHeader title="Checkout" subtitle={`Arrives in about ${etaLo}-${etaHi} min`} />
-      <div className="flex flex-col gap-5 md:grid md:grid-cols-[1fr_400px] md:items-start md:gap-10">
-        <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3.5 md:grid md:grid-cols-[1fr_400px] md:items-start md:gap-10">
+        <div className="flex flex-col gap-3.5">
           <section className={card} aria-labelledby="addr-h">
-            <h2 id="addr-h" className="t-section text-[19px] text-ink">
+            <h2 id="addr-h" className="t-section text-ink">
               Delivery address
             </h2>
             <button
               onClick={() => setAddrOpen(true)}
               aria-invalid={tried && !!errors.address}
-              className={cx("flex items-center gap-3 rounded-[var(--radius-tile)] bg-surface p-3.5 text-left transition-colors hover:bg-sage/40", tried && errors.address && "ring-2 ring-danger")}
+              className={cx("flex items-center gap-3 rounded-[var(--radius-tile)] bg-well p-3.5 text-left transition-colors hover:bg-sage/40", tried && errors.address && "ring-2 ring-danger")}
             >
               <MapPin className="size-5 shrink-0 text-orange-strong" aria-hidden />
               <span className="min-w-0 flex-1">
@@ -126,7 +126,7 @@ export default function CheckoutPage() {
           </section>
 
           <section className={card} aria-labelledby="info-h">
-            <h2 id="info-h" className="t-section text-[19px] text-ink">
+            <h2 id="info-h" className="t-section text-ink">
               Contact
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -140,7 +140,7 @@ export default function CheckoutPage() {
           </section>
 
           <section className={card} aria-labelledby="pay-h">
-            <h2 id="pay-h" className="t-section text-[19px] text-ink">
+            <h2 id="pay-h" className="t-section text-ink">
               Payment
             </h2>
             <div role="radiogroup" aria-labelledby="pay-h" className="flex flex-col gap-2">
@@ -155,8 +155,8 @@ export default function CheckoutPage() {
                     disabled={!m.available}
                     onClick={() => setPayment(m.id)}
                     className={cx(
-                      "flex min-h-16 items-center gap-3 rounded-[var(--radius-tile)] px-4 text-left transition-[background-color,box-shadow]",
-                      on ? "bg-surface shadow-[inset_0_0_0_2px_var(--color-green)]" : "bg-surface/60",
+                      "flex min-h-[60px] items-center gap-3 rounded-[var(--radius-tile)] px-4 text-left transition-[background-color,box-shadow]",
+                      on ? "bg-surface shadow-[inset_0_0_0_2px_var(--color-green)]" : "bg-well",
                       !m.available && "cursor-not-allowed",
                     )}
                   >
@@ -181,7 +181,7 @@ export default function CheckoutPage() {
           </section>
 
           <section className={card} aria-labelledby="sum-h">
-            <h2 id="sum-h" className="t-section text-[19px] text-ink">
+            <h2 id="sum-h" className="t-section text-ink">
               Your order
             </h2>
             {t.vendorIds.map((vid) => (
@@ -196,7 +196,7 @@ export default function CheckoutPage() {
                       return (
                         <li key={l.key} className="flex justify-between gap-4">
                           <span className="min-w-0">
-                            <span className="t-card block text-[15px] text-ink">
+                            <span className="t-card block text-ink">
                               {l.qty}x {item.name}
                             </span>
                             {(labels.length > 0 || l.note) && (
@@ -207,7 +207,7 @@ export default function CheckoutPage() {
                               </span>
                             )}
                           </span>
-                          <span className="t-body tabular shrink-0 text-[15px] text-ink">{naira(unitPrice(item, l.optionIds) * l.qty)}</span>
+                          <span className="t-body tabular shrink-0 text-ink">{naira(unitPrice(item, l.optionIds) * l.qty)}</span>
                         </li>
                       );
                     })}
@@ -219,7 +219,7 @@ export default function CheckoutPage() {
 
         <aside className="flex flex-col gap-4 md:sticky md:top-[104px]" aria-label="Total">
           <section className={card} aria-labelledby="promo-h">
-            <h2 id="promo-h" className="t-section text-[19px] text-ink">
+            <h2 id="promo-h" className="t-section text-ink">
               Promo code
             </h2>
             {state.promoCode && t.discount > 0 ? (
@@ -278,7 +278,7 @@ export default function CheckoutPage() {
 
           <Summary totals={t} promoCode={state.promoCode} vendorFees={vendorFees} />
 
-          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-cream/95 px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 backdrop-blur md:static md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 backdrop-blur md:static md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
             <Button size="lg" className="w-full" onClick={place} loading={placing}>
               {placing ? "Placing order" : <>Place order · <span className="tabular">{naira(t.total)}</span></>}
             </Button>

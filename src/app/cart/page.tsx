@@ -10,7 +10,7 @@ import type { CartLine } from "@/lib/types";
 import { useStore } from "@/store/app-store";
 import { useCatalog } from "@/store/catalog";
 import { useToast } from "@/store/toast";
-import { Button, Empty, ErrorState, PlateTile, PageHeader, Sheet, Skeleton, Stepper, inputClass } from "@/components/ui";
+import { Button, Empty, ErrorState, FoodImage, PageHeader, Sheet, Skeleton, Stepper, inputClass } from "@/components/ui";
 import { Summary } from "@/components/summary";
 
 export default function CartPage() {
@@ -54,7 +54,7 @@ export default function CartPage() {
           title="Your cart is empty"
           body="Add a dish from Home or Search and it shows up here."
           action={
-            <Link href="/" className="t-button inline-flex h-11 items-center rounded-full bg-orange-strong px-5 text-white hover:bg-orange-press">
+            <Link href="/" className="t-button inline-flex h-11 items-center rounded-full bg-green px-5 text-white hover:bg-green-deep">
               Browse food
             </Link>
           }
@@ -63,7 +63,7 @@ export default function CartPage() {
         <div className="flex flex-col gap-6 md:grid md:grid-cols-[1fr_380px] md:items-start md:gap-10">
           <div className="flex flex-col gap-5">
             {groups.size > 1 && (
-              <p className="t-body flex gap-2.5 rounded-[var(--radius-tile)] bg-sage/70 px-4 py-3 text-ink">
+              <p className="t-support flex gap-2.5 rounded-[var(--radius-tile)] bg-sage/70 px-4 py-3 text-ink">
                 <Info className="mt-0.5 size-[18px] shrink-0 text-green" aria-hidden />
                 Your food comes from {groups.size} kitchens, so it arrives as {groups.size} separate deliveries. Each one has its own delivery fee.
               </p>
@@ -72,30 +72,30 @@ export default function CartPage() {
             {[...groups.entries()].map(([vendorId, lines]) => {
               const vendor = catalog.vendors.get(vendorId);
               return (
-                <section key={vendorId} aria-label={`From ${vendor?.name}`} className="flex flex-col gap-4 border-b border-line pb-6 last:border-0 last:pb-0">
-                  <header>
+                <section key={vendorId} aria-label={`From ${vendor?.name}`} className="flex flex-col rounded-[var(--radius-card)] bg-tint p-4">
+                  <header className="mb-3.5 border-b border-line pb-3">
                     <div className="min-w-0">
-                      <h2 className="t-section truncate text-ink">{vendor?.name}</h2>
+                      <h2 className="t-card truncate text-ink">{vendor?.name}</h2>
                       <p className="t-support text-muted-ink">
                         Delivery {naira(vendor?.deliveryFee ?? 0)} · {vendor?.deliveryMinutes[0]}-{vendor?.deliveryMinutes[1]} min
                       </p>
                     </div>
                   </header>
-                  <ul className="flex flex-col gap-6">
+                  <ul className="flex flex-col gap-4 divide-y divide-line">
                     {lines.map((l) => {
                       const item = catalog.items.get(l.itemId)!;
                       const labels = optionLabels(item, l.optionIds);
                       const each = unitPrice(item, l.optionIds);
                       return (
-                        <li key={l.key} className="flex flex-col gap-2.5">
-                          <div className="flex gap-4">
-                            <Link href={`/food/${item.id}`} className="shrink-0 rounded-[24px]">
-                              <PlateTile photo={item.photo} size={92} />
+                        <li key={l.key} className="flex flex-col gap-1.5 [&:not(:first-child)]:pt-4">
+                          <div className="flex gap-3.5">
+                            <Link href={`/food/${item.id}`} className="shrink-0 rounded-[16px]">
+                              <FoodImage photo={item.photo} sizes="76px" className="size-[76px] rounded-[16px]" />
                             </Link>
                             <div className="min-w-0 flex-1 self-center">
-                              <p className="truncate text-[16px] font-semibold tracking-[-0.01em] text-ink">{item.name}</p>
+                              <p className="t-card truncate text-ink">{item.name}</p>
                               {labels.length > 0 && <p className="t-support line-clamp-2 text-muted-ink">{labels.join(", ")}</p>}
-                              <p className="t-price mt-1 text-[16px] text-ink">
+                              <p className="t-price mt-1 text-ink">
                                 {naira(each * l.qty)}
                                 {l.qty > 1 && <span className="t-support ml-1.5 font-normal text-muted-ink">{naira(each)} each</span>}
                               </p>
@@ -145,7 +145,7 @@ export default function CartPage() {
             <h2 className="t-section hidden text-ink md:block">Summary</h2>
             <Summary totals={t} promoCode={state.promoCode} vendorFees={vendorFees} />
             {!state.promoCode && state.orders.length === 0 && <p className="t-support px-1 text-muted-ink">Have a promo code? Add it at checkout.</p>}
-            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-cream/95 px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 backdrop-blur md:static md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 backdrop-blur md:static md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
               <Button size="lg" className="w-full" onClick={() => router.push("/checkout")}>
                 Go to checkout · <span className="tabular">{naira(t.total)}</span>
               </Button>
@@ -176,7 +176,7 @@ export default function CartPage() {
             </div>
           }
         >
-          <p className="t-body text-[15px] text-muted-ink">This removes all {t.count} items. You can add them again from the menu.</p>
+          <p className="t-body text-muted-ink">This removes all {t.count} items. You can add them again from the menu.</p>
         </Sheet>
       )}
     </main>

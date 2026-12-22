@@ -11,7 +11,7 @@ import { useCatalog } from "@/store/catalog";
 import { useToast } from "@/store/toast";
 import { formatAddress } from "@/components/shell";
 import { useReorder } from "@/components/reorder";
-import { Button, Empty, Plate, PageHeader, Sheet, cx } from "@/components/ui";
+import { Button, Empty, FoodImage, PageHeader, Sheet, cx } from "@/components/ui";
 
 const STEP_ICONS = [ReceiptText, Store, ChefHat, PackageCheck, Bike, CircleCheck];
 
@@ -41,13 +41,13 @@ export function Tracking({ params }: { params: Promise<{ id: string }> }) {
     <main className="pb-nav flex flex-col gap-6 px-5 pt-[calc(env(safe-area-inset-top)+16px)] md:px-0 md:pt-10">
       <PageHeader title={`Order ${order.reference}`} subtitle={`Placed ${shortDate(order.placedAt)}`} />
 
-      <div className="flex flex-col gap-5 md:grid md:grid-cols-[1.1fr_1fr] md:items-start md:gap-10">
-        <div className="flex flex-col gap-7">
-          <section aria-labelledby="status-h" className={cx("flex flex-col gap-1 rounded-[32px] p-6", v.kind === "cancelled" ? "bg-tint" : "bg-green text-white")}>
+      <div className="flex flex-col gap-4 md:grid md:grid-cols-[1.1fr_1fr] md:items-start md:gap-10">
+        <div className="flex flex-col gap-4">
+          <section aria-labelledby="status-h" className={cx("flex flex-col gap-1 rounded-[var(--radius-card)] p-5", v.kind === "cancelled" ? "bg-tint" : "bg-green text-white")}>
             <p className={cx("t-body", v.kind === "cancelled" ? "text-muted-ink" : "text-white/80")}>
               {v.kind === "cancelled" ? `Cancelled ${shortDate(order.cancelledAt!)}` : v.kind === "delivered" ? "Delivered" : "Estimated arrival"}
             </p>
-            <h2 id="status-h" className={cx("tabular text-[34px] font-bold leading-tight tracking-[-0.04em]", v.kind === "cancelled" ? "text-ink" : "text-white")}>
+            <h2 id="status-h" className={cx("tabular text-[26px] font-semibold leading-tight tracking-[-0.025em]", v.kind === "cancelled" ? "text-ink" : "text-white")}>
               {v.kind === "cancelled" ? "Order cancelled" : v.kind === "delivered" ? "Enjoy your meal" : `${clockTime(eta[0])} - ${clockTime(eta[1])}`}
             </h2>
             {v.kind === "cancelled" && <p className="t-body text-muted-ink">You cancelled this order before the vendor confirmed it. You were not charged.</p>}
@@ -64,19 +64,19 @@ export function Tracking({ params }: { params: Promise<{ id: string }> }) {
           </section>
 
           {v.kind !== "cancelled" && (
-            <ol className="flex flex-col px-1" aria-label="Order progress">
+            <ol className="flex flex-col rounded-[var(--radius-card)] bg-tint p-4" aria-label="Order progress">
               {STATUS_STEPS.map((step, i) => {
                 const Icon = STEP_ICONS[i];
                 const done = i < v.index || v.kind === "delivered";
                 const current = i === v.index && v.kind === "active";
                 const last = i === STATUS_STEPS.length - 1;
                 return (
-                  <li key={step.id} aria-current={current ? "step" : undefined} className={cx("relative flex items-start gap-4", !last && "min-h-[60px]")}>
-                    {!last && <span aria-hidden className={cx("absolute left-[21px] top-[46px] h-[calc(100%-48px)] w-0.5 rounded-full", done ? "bg-green" : "bg-line")} />}
-                    <span className={cx("grid size-11 shrink-0 place-items-center rounded-full transition-colors", done ? "bg-green text-white" : current ? "bg-orange-strong text-white" : "bg-tint text-muted-ink")}>
-                      {done ? <Check className="size-5" strokeWidth={2.5} aria-hidden /> : <Icon className="size-5" strokeWidth={1.75} aria-hidden />}
+                  <li key={step.id} aria-current={current ? "step" : undefined} className={cx("relative flex items-start gap-3.5", !last && "min-h-[52px]")}>
+                    {!last && <span aria-hidden className={cx("absolute left-[17px] top-[40px] h-[calc(100%-44px)] w-0.5 rounded-full", done ? "bg-green" : "bg-line")} />}
+                    <span className={cx("grid size-9 shrink-0 place-items-center rounded-full transition-colors", done ? "bg-green text-white" : current ? "bg-orange-strong text-white" : "bg-well text-muted-ink")}>
+                      {done ? <Check className="size-5" strokeWidth={2.5} aria-hidden /> : <Icon className="size-[18px]" strokeWidth={1.75} aria-hidden />}
                     </span>
-                    <span className={cx("pt-[11px] text-[16px] tracking-[-0.01em]", current || done ? "font-semibold text-ink" : "text-muted-ink")}>
+                    <span className={cx("pt-[8px] text-[14px]", current || done ? "font-semibold text-ink" : "text-muted-ink")}>
                       {step.label}
                       <span className="sr-only">. {done ? "Completed" : current ? "In progress" : "Upcoming"}</span>
                     </span>
@@ -89,7 +89,7 @@ export function Tracking({ params }: { params: Promise<{ id: string }> }) {
 
         <div className="flex flex-col gap-5">
           <section className={card} aria-labelledby="items-h">
-            <h2 id="items-h" className="t-section text-[19px] text-ink">
+            <h2 id="items-h" className="t-section text-ink">
               Your food
             </h2>
             <ul className="flex flex-col gap-3">
@@ -97,9 +97,9 @@ export function Tracking({ params }: { params: Promise<{ id: string }> }) {
                 const item = catalog.items.get(l.itemId);
                 return (
                   <li key={i} className="flex items-center gap-3">
-                    {item && <Plate photo={item.photo} sizes="60px" className="size-[60px] shrink-0" />}
+                    {item && <FoodImage photo={item.photo} sizes="56px" className="size-14 rounded-[14px]" />}
                     <span className="min-w-0 flex-1">
-                      <span className="t-card block truncate text-[15px] text-ink">
+                      <span className="t-card block truncate text-ink">
                         {l.qty}x {l.name}
                       </span>
                       <span className="t-support block truncate text-muted-ink">
@@ -107,7 +107,7 @@ export function Tracking({ params }: { params: Promise<{ id: string }> }) {
                         {l.optionLabels.length ? ` · ${l.optionLabels.join(", ")}` : ""}
                       </span>
                     </span>
-                    <span className="t-body tabular text-[15px] text-ink">{naira(l.unitPrice * l.qty)}</span>
+                    <span className="t-body tabular text-ink">{naira(l.unitPrice * l.qty)}</span>
                   </li>
                 );
               })}
@@ -120,37 +120,37 @@ export function Tracking({ params }: { params: Promise<{ id: string }> }) {
                   ...(order.discount ? [[`Discount (${order.promoCode})`, `-${naira(order.discount)}`]] : []),
                 ] as [string, string][]
               ).map(([k, val]) => (
-                <div key={k} className="t-body flex justify-between text-[15px]">
+                <div key={k} className="t-body flex justify-between">
                   <dt className="text-muted-ink">{k}</dt>
                   <dd className="tabular text-ink">{val}</dd>
                 </div>
               ))}
               <div className="flex items-baseline justify-between pt-1">
                 <dt className="t-card text-ink">{v.kind === "cancelled" ? "Total (not charged)" : "Total, pay on delivery"}</dt>
-                <dd className="t-price text-[20px] text-ink">{naira(order.total)}</dd>
+                <dd className="t-price text-[17px] text-ink">{naira(order.total)}</dd>
               </div>
             </dl>
           </section>
 
           <section className={card} aria-labelledby="del-h">
-            <h2 id="del-h" className="t-section text-[19px] text-ink">
+            <h2 id="del-h" className="t-section text-ink">
               Delivery
             </h2>
             <ul className="flex flex-col gap-3.5">
               <li className="flex gap-3">
                 <MapPin className="mt-0.5 size-5 shrink-0 text-orange-strong" aria-hidden />
-                <span className="t-body text-[15px] text-ink">
+                <span className="t-body text-ink">
                   {formatAddress(order.address)}
                   {order.contact.instructions && <span className="t-support block text-muted-ink">{order.contact.instructions}</span>}
                 </span>
               </li>
               <li className="flex gap-3">
                 <Store className="mt-0.5 size-5 shrink-0 text-green" aria-hidden />
-                <span className="t-body text-[15px] text-ink">{order.vendorIds.map((vid) => catalog.vendors.get(vid)?.name).join(", ")}</span>
+                <span className="t-body text-ink">{order.vendorIds.map((vid) => catalog.vendors.get(vid)?.name).join(", ")}</span>
               </li>
               <li className="flex gap-3">
                 <Phone className="mt-0.5 size-5 shrink-0 text-green" aria-hidden />
-                <span className="t-body text-[15px] text-ink">
+                <span className="t-body text-ink">
                   {order.contact.name}, {order.contact.phone} · {paymentLabel(order.paymentMethod)}
                 </span>
               </li>
@@ -158,11 +158,11 @@ export function Tracking({ params }: { params: Promise<{ id: string }> }) {
           </section>
 
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button variant="secondary" size="lg" className="flex-1" onClick={() => reorder(order)}>
+            <Button variant="secondary" size="lg" className="flex-1 !bg-tint" onClick={() => reorder(order)}>
               Order again
             </Button>
             {canCancel(v) && (
-              <Button variant="danger" size="lg" className="flex-1" onClick={() => setConfirmCancel(true)}>
+              <Button variant="danger" size="lg" className="flex-1 !bg-tint" onClick={() => setConfirmCancel(true)}>
                 <X className="size-4" /> Cancel order
               </Button>
             )}
@@ -192,7 +192,7 @@ export function Tracking({ params }: { params: Promise<{ id: string }> }) {
             </div>
           }
         >
-          <p className="t-body text-[15px] text-muted-ink">You can cancel until the vendor confirms. Nothing has been charged.</p>
+          <p className="t-body text-muted-ink">You can cancel until the vendor confirms. Nothing has been charged.</p>
         </Sheet>
       )}
     </main>

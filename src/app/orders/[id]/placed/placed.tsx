@@ -9,7 +9,7 @@ import { paymentLabel } from "@/lib/payments";
 import { useStore } from "@/store/app-store";
 import { useCatalog } from "@/store/catalog";
 import { formatAddress } from "@/components/shell";
-import { Empty, Plate, Wordmark } from "@/components/ui";
+import { Empty, FoodImage, Wordmark } from "@/components/ui";
 
 /** Confirmation: states what happened, what to pay, and what is true about the order. */
 export function Placed({ params }: { params: Promise<{ id: string }> }) {
@@ -26,15 +26,15 @@ export function Placed({ params }: { params: Promise<{ id: string }> }) {
   const vendors = order.vendorIds.map((v) => catalog.vendors.get(v)?.name).filter(Boolean).join(" and ");
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center px-5 pb-10 pt-[calc(env(safe-area-inset-top)+40px)] text-center md:pt-16">
-      <div aria-hidden className="flex justify-center -space-x-16">
+      <div aria-hidden className="flex justify-center -space-x-8">
         {order.lines.slice(0, 2).map((l, i) => {
           const item = catalog.items.get(l.itemId);
-          return item ? <Plate key={i} photo={item.photo} sizes="190px" priority decorative className="size-[190px]" /> : null;
+          return item ? <FoodImage key={i} photo={item.photo} sizes="150px" priority decorative className="size-[148px] rounded-[32px] ring-[5px] ring-cream" /> : null;
         })}
       </div>
-      <p className="t-card mt-5 text-orange-strong">Order {order.reference}</p>
-      <h1 className="mt-1 text-[34px] font-bold leading-tight tracking-[-0.04em] text-ink">Order placed</h1>
-      <p className="t-body mt-2 max-w-xs text-[15px] text-muted-ink">
+      <p className="t-support mt-6 font-medium text-orange-strong">Order {order.reference}</p>
+      <h1 className="t-page mt-1 text-ink">Order placed</h1>
+      <p className="t-body mt-2 max-w-xs text-muted-ink">
         {VENDORS_CONNECTED
           ? `${vendors} ${order.vendorIds.length > 1 ? "have" : "has"} your order. Expected between ${clockTime(order.placedAt + order.etaMinutes[0] * 60000)} and ${clockTime(order.placedAt + order.etaMinutes[1] * 60000)} once confirmed.`
           : `Your order from ${vendors} is saved on this device.`}
@@ -47,11 +47,11 @@ export function Placed({ params }: { params: Promise<{ id: string }> }) {
         </div>
         <div className="flex justify-between gap-4 px-5 py-3.5">
           <dt className="t-body text-muted-ink">Payment</dt>
-          <dd className="t-card text-[15px] text-ink">{paymentLabel(order.paymentMethod)}</dd>
+          <dd className="t-card text-ink">{paymentLabel(order.paymentMethod)}</dd>
         </div>
         <div className="flex flex-col gap-0.5 px-5 py-3.5">
           <dt className="t-body text-muted-ink">Delivering to</dt>
-          <dd className="t-card text-[15px] text-ink">{formatAddress(order.address)}</dd>
+          <dd className="t-card text-ink">{formatAddress(order.address)}</dd>
         </div>
       </dl>
 
@@ -63,10 +63,10 @@ export function Placed({ params }: { params: Promise<{ id: string }> }) {
       )}
 
       <div className="mt-7 flex w-full flex-col gap-3">
-        <Link href={`/orders/${order.id}`} className="t-button inline-flex h-14 items-center justify-center rounded-full bg-green text-[16px] text-white transition-colors hover:bg-green-deep">
+        <Link href={`/orders/${order.id}`} className="t-button inline-flex h-[52px] items-center justify-center rounded-full bg-green text-[15px] text-white transition-colors hover:bg-green-deep">
           Track order
         </Link>
-        <Link href="/" className="t-button inline-flex h-14 items-center justify-center rounded-full bg-tint text-[16px] text-green hover:bg-sage">
+        <Link href="/" className="t-button inline-flex h-[52px] items-center justify-center rounded-full bg-tint text-[15px] text-green hover:bg-sage">
           Back to <Wordmark className="ml-1 text-[17px]" />
         </Link>
       </div>

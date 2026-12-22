@@ -2,7 +2,7 @@
 
 /*
   Foodie design tokens.
-  White page, one flat tinted card surface, food on plates. Green carries actions, orange is the accent.
+  Soft off-white page, white cards, photography does the talking. Green carries actions, orange is the accent.
   Contrast (WCAG): body text is above 4.5:1 on both white and tint. orange #FF7138 is 2.74:1 with white, so it never carries text.
 */
 @theme {
@@ -13,8 +13,9 @@
   --color-orange-press: #b93d0e;
   --color-burnt: #d94b18;
   --color-promo: #3b2419; /* promo banner ground: warm dark brown, never black */
-  --color-cream: #ffffff; /* page ground */
-  --color-tint: #f3f6f0; /* the one card surface: flat, no border, no shadow */
+  --color-cream: #f4f6f1; /* page ground: soft off-white */
+  --color-tint: #ffffff; /* cards: white on the soft ground, no border */
+  --color-well: #eef2ea; /* quiet fills inside a card: steppers, icon tiles */
   --color-surface: #ffffff;
   --color-sage: #e0ecdf;
   --color-peach: #ffe3d2;
@@ -29,7 +30,7 @@
   --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-wordmark: var(--font-geist), ui-sans-serif, sans-serif;
 
-  --radius-card: 24px;
+  --radius-card: 22px;
   --radius-tile: 16px;
 
   --shadow-soft: 0 1px 2px rgb(24 52 40 / 0.06), 0 4px 14px rgb(24 52 40 / 0.08);
@@ -42,24 +43,24 @@
 */
 @utility t-display {
   font-family: var(--font-sans);
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 @utility t-page {
   font-family: var(--font-sans);
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 @utility t-section {
   font-family: var(--font-sans);
-  font-size: 19px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
   line-height: 1.3;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.012em;
 }
 @utility t-card {
   font-family: var(--font-sans);
@@ -75,7 +76,7 @@
 }
 @utility t-support {
   font-family: var(--font-body);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 1.45;
 }
@@ -88,7 +89,7 @@
 @utility t-price {
   font-family: var(--font-sans);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
@@ -246,7 +247,7 @@ select {
   animation: bump 0.3s ease-out;
 }
 .skeleton {
-  background: linear-gradient(90deg, var(--color-line) 25%, #f3f6f0 50%, var(--color-line) 75%);
+  background: linear-gradient(90deg, var(--color-line) 25%, #f4f6f1 50%, var(--color-line) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }
@@ -275,7 +276,7 @@ select {
 .logo-rule { transform-origin: left; transform: scaleX(0); animation: logo-rule 0.6s ease-out forwards; animation-delay: 0.95s; }
 @media (prefers-reduced-motion: reduce) { .logo-letter, .logo-plate, .logo-rule { animation: none; opacity: 1; transform: none; } }
 
-/* Icon tiles: white on the tinted card, one icon weight */
-.tile-green { background: #fff; color: var(--color-green); }
-.tile-orange { background: #fff; color: var(--color-orange-strong); }
+/* Icon tiles: a quiet fill on the white card, one icon weight */
+.tile-green { background: var(--color-well); color: var(--color-green); }
+.tile-orange { background: var(--color-well); color: var(--color-orange-strong); }
 .tile-quiet { background: transparent; color: var(--color-muted-ink); }

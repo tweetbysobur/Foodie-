@@ -61,7 +61,7 @@ export function BottomNav() {
               aria-current={on ? "page" : undefined}
               className={cx("t-nav relative flex min-h-[50px] max-w-24 flex-1 flex-col items-center justify-center gap-1 transition-colors", on ? "font-semibold text-green" : "text-muted-ink hover:text-green")}
             >
-              <Icon className={cx("size-[23px]", on ? "text-green" : "text-muted")} strokeWidth={on ? 2.25 : 1.75} fill={on && label !== "Search" && label !== "Orders" ? "var(--color-sage)" : "none"} aria-hidden />
+              <Icon className={cx("size-[22px]", on ? "text-green" : "text-muted")} strokeWidth={on ? 2.25 : 1.75} fill={on && label !== "Search" && label !== "Orders" ? "var(--color-sage)" : "none"} aria-hidden />
               {label}
             </Link>
           );
@@ -75,7 +75,7 @@ export function TopNav() {
   const path = usePathname();
   const totals = useCartSummary();
   return (
-    <header className="sticky top-0 z-30 hidden border-b border-line bg-cream/95 backdrop-blur md:block">
+    <header className="sticky top-0 z-30 hidden border-b border-line bg-surface/95 backdrop-blur md:block">
       <div className="mx-auto flex h-[72px] max-w-6xl items-center gap-4 px-8 lg:gap-8">
         <Link href="/" aria-label="Foodie home" className="rounded-xl">
           <Logo size={40} />
@@ -264,14 +264,14 @@ function Splash({ onDone }: { onDone: () => void }) {
 /** One row of the grouped form: label inside the row, typed text in orange. */
 function GroupRow({ id, label, value, onChange, error, ...rest }: { id: string; label: string; value: string; onChange: (v: string) => void; error?: string } & Omit<React.ComponentProps<"input">, "onChange" | "value">) {
   return (
-    <label htmlFor={id} className="flex flex-col gap-0.5 px-4 py-3 transition-colors focus-within:bg-tint/60">
+    <label htmlFor={id} className="flex flex-col gap-0.5 px-4 py-3 transition-colors focus-within:bg-well/60">
       <span className={cx("font-[family-name:var(--font-body)] text-[12px] font-medium", error ? "text-danger" : "text-muted-ink")}>{label}</span>
       <input
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={error ? true : undefined}
-        className="w-full bg-transparent font-[family-name:var(--font-body)] text-[17px] font-semibold text-orange-strong caret-orange-strong outline-none placeholder:font-normal placeholder:text-muted focus-visible:outline-none"
+        className="w-full bg-transparent font-[family-name:var(--font-body)] text-[16px] font-medium text-orange-strong caret-orange-strong outline-none placeholder:font-normal placeholder:text-muted focus-visible:outline-none"
         {...rest}
       />
     </label>
@@ -303,8 +303,8 @@ function Welcome() {
     <div className="flex min-h-dvh flex-col bg-green">
       <header className="animate-page mx-auto flex w-full max-w-md flex-col items-center px-6 pb-9 pt-[calc(env(safe-area-inset-top)+36px)] text-center">
         <Image src="/brand/foodie-mark-ongreen.webp" alt="" width={84} height={84} priority />
-        <h1 className="mt-4 text-[30px] font-extrabold leading-tight tracking-[-0.02em] text-white">Let&rsquo;s get you set up</h1>
-        <p className="mt-1.5 font-[family-name:var(--font-body)] text-[16px] text-peach">Tell us who you are and where to deliver.</p>
+        <h1 className="mt-4 text-[25px] font-semibold leading-tight tracking-[-0.02em] text-white">Let&rsquo;s get you set up</h1>
+        <p className="mt-1.5 font-[family-name:var(--font-body)] text-[14px] text-peach">Tell us who you are and where to deliver.</p>
       </header>
 
       <main className="animate-rise mx-auto flex w-full max-w-md flex-1 flex-col rounded-t-[36px] bg-surface px-5 pb-[calc(env(safe-area-inset-bottom)+20px)] pt-7">

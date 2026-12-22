@@ -7,7 +7,7 @@ import { STATUS_STEPS, orderStatus, type StatusView } from "@/lib/order-status";
 import type { Order } from "@/lib/types";
 import { useNow, useStore } from "@/store/app-store";
 import { useCatalog } from "@/store/catalog";
-import { Button, Empty, Plate, PageHeader, SectionTitle, cx } from "@/components/ui";
+import { Button, Empty, FoodImage, PageHeader, SectionTitle, cx } from "@/components/ui";
 import { useReorder } from "@/components/reorder";
 
 function StatusText({ v }: { v: StatusView }) {
@@ -27,10 +27,10 @@ function StatusText({ v }: { v: StatusView }) {
 function Thumbs({ order }: { order: Order }) {
   const { items } = useCatalog();
   return (
-    <div className="flex shrink-0 -space-x-6">
+    <div className="flex shrink-0 -space-x-4">
       {order.lines.slice(0, 3).map((l, i) => {
         const item = items.get(l.itemId);
-        return item ? <Plate key={i} photo={item.photo} sizes="60px" className="size-[60px]" /> : null;
+        return item ? <FoodImage key={i} photo={item.photo} sizes="56px" className="size-14 rounded-[16px] ring-[3px] ring-surface" /> : null;
       })}
     </div>
   );
@@ -46,7 +46,7 @@ export default function OrdersPage() {
   const past = withStatus.filter(({ v }) => v.kind !== "active");
 
   return (
-    <main className="pb-nav flex flex-col gap-8 px-5 pt-[calc(env(safe-area-inset-top)+20px)] md:mx-auto md:w-full md:max-w-3xl md:px-0 md:pt-10">
+    <main className="pb-nav flex flex-col gap-6 px-5 pt-[calc(env(safe-area-inset-top)+20px)] md:mx-auto md:w-full md:max-w-3xl md:px-0 md:pt-10">
       <PageHeader title="Orders" back={false} />
       {state.orders.length === 0 ? (
         <Empty
@@ -67,31 +67,32 @@ export default function OrdersPage() {
                 <Link
                   key={o.id}
                   href={`/orders/${o.id}`}
-                  className="flex flex-col gap-4 rounded-[32px] bg-green p-6 text-white transition-colors hover:bg-green-deep"
+                  className="flex flex-col gap-4 rounded-[var(--radius-card)] bg-tint p-4 transition-colors hover:bg-sage/40"
                   aria-label={`Order ${o.reference}, ${v.kind === "active" ? v.step.label : ""}. Track order`}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="t-support text-white/80">Arriving between</p>
-                      <p className="t-page tabular text-white">
-                        {clockTime(o.placedAt + o.etaMinutes[0] * 60000)} - {clockTime(o.placedAt + o.etaMinutes[1] * 60000)}
+                  <div className="flex items-center gap-3.5">
+                    <Thumbs order={o} />
+                    <div className="min-w-0 flex-1">
+                      <p className="t-card truncate text-ink">{o.vendorIds.map((id) => catalog.vendors.get(id)?.name).join(", ")}</p>
+                      <p className="t-support truncate text-muted-ink">
+                        {o.reference} · <span className="tabular">{naira(o.total)}</span>
                       </p>
                     </div>
-                    <ChevronRight className="mt-2 size-5 text-white/80" aria-hidden />
+                    <ChevronRight className="size-[18px] shrink-0 text-muted" aria-hidden />
                   </div>
                   <div aria-hidden className="flex gap-1">
                     {STATUS_STEPS.map((s, i) => (
-                      <span key={s.id} className={cx("h-1.5 flex-1 rounded-full", i <= v.index ? "bg-orange" : "bg-white/20")} />
+                      <span key={s.id} className={cx("h-1 flex-1 rounded-full", i <= v.index ? "bg-green" : "bg-line")} />
                     ))}
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="t-card truncate text-white">{v.kind === "active" ? v.step.label : ""}</p>
-                      <p className="t-support truncate text-white/80">
-                        {o.reference} · {o.vendorIds.map((id) => catalog.vendors.get(id)?.name).join(", ")}
-                      </p>
-                    </div>
-                    <Thumbs order={o} />
+                    <span className="inline-flex h-7 items-center rounded-full bg-sage px-3 text-[12px] font-medium text-green">{v.kind === "active" ? v.step.label : ""}</span>
+                    <span className="t-support text-muted-ink">
+                      Arriving{" "}
+                      <span className="tabular font-medium text-ink">
+                        {clockTime(o.placedAt + o.etaMinutes[0] * 60000)} - {clockTime(o.placedAt + o.etaMinutes[1] * 60000)}
+                      </span>
+                    </span>
                   </div>
                 </Link>
               ))}
@@ -103,18 +104,18 @@ export default function OrdersPage() {
               <SectionTitle id="past-h">Past orders</SectionTitle>
               <ul className="grid grid-cols-1 gap-3">
                 {past.map(({ o, v }) => (
-                  <li key={o.id} className="flex items-center gap-3 rounded-[28px] bg-tint p-3.5">
+                  <li key={o.id} className="flex items-center gap-3 rounded-[var(--radius-card)] bg-tint p-3">
                     <Link href={`/orders/${o.id}`} className="flex min-w-0 flex-1 items-center gap-3">
                       <Thumbs order={o} />
                       <span className="min-w-0 flex-1">
                         <StatusText v={v} />
-                        <span className="t-card block truncate text-[15px] text-ink">{o.lines.map((l) => `${l.qty}x ${l.name}`).join(", ")}</span>
+                        <span className="t-card block truncate text-ink">{o.lines.map((l) => `${l.qty}x ${l.name}`).join(", ")}</span>
                         <span className="t-support block text-muted-ink">
                           {shortDate(o.placedAt)} · <span className="tabular">{naira(o.total)}</span>
                         </span>
                       </span>
                     </Link>
-                    <Button variant="secondary" className="bg-surface h-10 min-h-0 shrink-0 px-4 text-[13px]" onClick={() => reorder(o)} ariaLabel={`Reorder ${o.reference}`}>
+                    <Button variant="secondary" className="h-10 min-h-0 shrink-0 px-4 text-[13px]" onClick={() => reorder(o)} ariaLabel={`Reorder ${o.reference}`}>
                       Reorder
                     </Button>
                   </li>

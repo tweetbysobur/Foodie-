@@ -35,7 +35,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="flex flex-col gap-2">
       <h2 className="t-section px-1 text-ink">{title}</h2>
-      <div className="flex flex-col divide-y divide-line overflow-hidden rounded-[28px] bg-tint">{children}</div>
+      <div className="flex flex-col divide-y divide-line overflow-hidden rounded-[var(--radius-card)] bg-tint">{children}</div>
     </section>
   );
 }
@@ -44,7 +44,7 @@ function Row({ icon: Icon, label, value, onClick, href, soon }: { icon: typeof M
   const inner = (
     <>
       <IconTile icon={Icon} tone={soon ? "quiet" : "green"} size={36} />
-      <span className={cx("t-body min-w-0 flex-1 text-[15px]", soon ? "text-muted-ink" : "text-ink")}>{label}</span>
+      <span className={cx("t-body min-w-0 flex-1", soon ? "text-muted-ink" : "text-ink")}>{label}</span>
       {value && <span className="t-support max-w-[45%] truncate text-muted-ink">{value}</span>}
       {soon ? <span className="t-support font-medium text-muted-ink">Soon</span> : <ChevronRight className="size-[18px] shrink-0 text-muted" strokeWidth={1.75} aria-hidden />}
     </>
@@ -78,11 +78,11 @@ export default function ProfilePage() {
   const menu = catalog.state.status === "ready" ? catalog.state.data.menu : [];
 
   return (
-    <main className="pb-nav flex flex-col gap-7 px-5 pt-[calc(env(safe-area-inset-top)+20px)] md:mx-auto md:w-full md:max-w-2xl md:px-0 md:pt-10">
+    <main className="pb-nav flex flex-col gap-6 px-5 pt-[calc(env(safe-area-inset-top)+20px)] md:mx-auto md:w-full md:max-w-2xl md:px-0 md:pt-10">
       <PageHeader title="Profile" back={false} />
 
       <section className="flex items-center gap-4">
-        <div aria-hidden className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-full ">
+        <div aria-hidden className="relative grid size-[72px] shrink-0 place-items-center overflow-hidden rounded-full ">
           <Avatar src={p.photo} size={80} />
         </div>
         <input
@@ -109,7 +109,7 @@ export default function ProfilePage() {
             <Camera className="size-3.5" aria-hidden /> {p.photo ? "Change photo" : "Add a photo"}
           </button>
         </div>
-        <Button variant="secondary" className="h-10 min-h-0 px-4" onClick={() => setSheet("edit")}>
+        <Button variant="secondary" className="!bg-tint h-10 min-h-0 px-4 text-[13px]" onClick={() => setSheet("edit")}>
           Edit
         </Button>
       </section>
@@ -125,7 +125,7 @@ export default function ProfilePage() {
           <button key={a.id} onClick={() => setSheet("address")} className={cx(rowBase, "hover:bg-sage/60")}>
             <IconTile icon={MapPin} tone="orange" size={36} />
             <span className="min-w-0 flex-1">
-              <span className="t-body block text-[15px] text-ink">
+              <span className="t-body block text-ink">
                 {a.label}
                 {a.id === state.selectedAddressId && <span className="t-support ml-2 text-green">Default</span>}
               </span>
@@ -176,7 +176,7 @@ export default function ProfilePage() {
                 }}
                 className={cx(
                   "flex min-h-16 items-center justify-between gap-3 rounded-[var(--radius-tile)] px-4 text-left",
-                  p.preferredPayment === m.id ? "bg-sage shadow-[inset_0_0_0_2px_var(--color-green)]" : "bg-tint",
+                  p.preferredPayment === m.id ? "bg-sage shadow-[inset_0_0_0_2px_var(--color-green)]" : "bg-well",
                   !m.available && "cursor-not-allowed",
                 )}
               >
@@ -192,11 +192,11 @@ export default function ProfilePage() {
       )}
       {sheet === "credits" && (
         <Sheet title="Photo credits" onClose={() => setSheet(null)}>
-          <p className="t-body mb-4 text-muted-ink">Dish photos come from Wikimedia Commons under open licences. We crop each one and place it on a plate.</p>
+          <p className="t-body mb-4 text-muted-ink">Dish photos come from Wikimedia Commons under open licences. We crop each one and adjust its colour.</p>
           <ul className="flex flex-col gap-3">
             {menu.map((m) => (
               <li key={m.id}>
-                <span className="t-card block text-[15px] text-ink">{m.name}</span>
+                <span className="t-card block text-ink">{m.name}</span>
                 <a href={m.photo.credit.url} target="_blank" rel="noreferrer" className="t-support text-muted-ink underline underline-offset-2 hover:text-green">
                   {m.photo.credit.author}, {m.photo.credit.licence}
                 </a>
@@ -220,7 +220,7 @@ export default function ProfilePage() {
             </div>
           }
         >
-          <p className="t-body text-[15px] text-muted-ink">This removes your profile, addresses, cart, favourites and order history from this device.</p>
+          <p className="t-body text-muted-ink">This removes your profile, addresses, cart, favourites and order history from this device.</p>
         </Sheet>
       )}
     </main>

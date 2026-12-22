@@ -7,7 +7,7 @@ import { CATEGORY_ICONS } from "@/lib/category-icons";
 import { useStore } from "@/store/app-store";
 import { useCatalog } from "@/store/catalog";
 import { FoodRow, FoodRowSkeleton, VendorCard } from "@/components/food";
-import { Button, Chip, Empty, ErrorState, Plate, Sheet, cx } from "@/components/ui";
+import { Button, Chip, Empty, ErrorState, FoodImage, Sheet, cx } from "@/components/ui";
 
 type Filters = { cat: CategoryId | "all"; price: "any" | "under3" | "3to7" | "over7"; maxMinutes: 0 | 30 | 45; minRating: 0 | 4 | 4.5; availableOnly: boolean; sort: Sort };
 type Sort = "relevance" | "price-asc" | "price-desc" | "rating" | "fastest";
@@ -122,7 +122,7 @@ export default function SearchPage() {
   };
 
   return (
-    <main className="pb-nav flex flex-col gap-7 md:mx-auto md:w-full md:max-w-4xl md:pt-6">
+    <main className="pb-nav flex flex-col gap-3 md:mx-auto md:w-full md:max-w-4xl md:pt-6">
       {/* Search field: the page's one big element */}
       <div className="sticky top-0 z-20 bg-cream/95 px-5 pb-3 pt-[calc(env(safe-area-inset-top)+16px)] backdrop-blur md:top-[72px] md:px-0 md:pt-4">
         <h1 className="t-page mb-3 text-ink">Search</h1>
@@ -134,7 +134,7 @@ export default function SearchPage() {
               if (q.trim()) commit(q.trim());
             }}
             className={cx(
-              "flex h-14 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-tint pl-5 pr-1.5 transition-shadow",
+              "flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-tint pl-4 pr-1 transition-shadow",
               focused && "ring-2 ring-green",
             )}
           >
@@ -163,9 +163,9 @@ export default function SearchPage() {
               type="button"
               onClick={() => setSheet(true)}
               aria-label={`Filters and sorting${filterCount ? `, ${filterCount} on` : ""}`}
-              className={cx("relative grid size-11 shrink-0 place-items-center rounded-full transition-colors", filterCount ? "bg-green text-white" : "bg-surface text-green hover:bg-sage")}
+              className={cx("relative grid size-10 shrink-0 place-items-center rounded-full transition-colors", filterCount ? "bg-green text-white" : "bg-well text-green hover:bg-sage")}
             >
-              <SlidersHorizontal className="size-5" />
+              <SlidersHorizontal className="size-[18px]" />
               {filterCount > 0 && (
                 <span className="tabular absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-orange-strong text-[11px] font-bold text-white ring-2 ring-surface">{filterCount}</span>
               )}
@@ -201,7 +201,7 @@ export default function SearchPage() {
                         input.current?.blur();
                       } else commit(s.label);
                     }}
-                    className="t-body flex min-h-12 w-full items-center gap-3 px-4 text-left text-[15px] text-ink hover:bg-sage/60"
+                    className="t-body flex min-h-12 w-full items-center gap-3 px-4 text-left text-ink hover:bg-sage/60"
                   >
                     {s.kind === "vendor" ? <Store className="size-4 text-green" aria-hidden /> : <SearchIcon className="size-4 text-muted" aria-hidden />}
                     <span className="flex-1 truncate">{s.label}</span>
@@ -219,7 +219,7 @@ export default function SearchPage() {
           <ErrorState message={catalog.state.message} onRetry={catalog.retry} />
         </div>
       ) : browsing ? (
-        <div className="flex flex-col gap-8 px-5 md:px-0">
+        <div className="flex flex-col gap-7 px-5 md:px-0">
           {state.recentSearches.length > 0 && (
             <section aria-labelledby="recent-h" className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
@@ -231,7 +231,7 @@ export default function SearchPage() {
               <ul className="flex flex-col">
                 {state.recentSearches.map((t) => (
                   <li key={t}>
-                    <button onClick={() => commit(t)} className="t-body flex min-h-12 w-full items-center gap-3 border-b border-line text-left text-[15px] text-ink">
+                    <button onClick={() => commit(t)} className="t-body flex min-h-12 w-full items-center gap-3 border-b border-line text-left text-ink">
                       <Clock className="size-4 text-muted" aria-hidden /> {t}
                     </button>
                   </li>
@@ -244,7 +244,7 @@ export default function SearchPage() {
             <h2 id="popular-h" className="t-section text-ink">Popular dishes</h2>
             <div className="flex flex-wrap gap-2">
               {popular.map((m) => (
-                <button key={m.id} onClick={() => commit(m.name)} className="t-button inline-flex h-10 items-center gap-1.5 rounded-full bg-tint px-4 font-medium text-ink hover:bg-sage">
+                <button key={m.id} onClick={() => commit(m.name)} className="t-button inline-flex h-10 items-center gap-1.5 rounded-full bg-tint px-4 text-[13px] font-medium text-ink hover:bg-sage">
                   {m.name}
                 </button>
               ))}
@@ -262,17 +262,18 @@ export default function SearchPage() {
                       <button
                         key={c.id}
                         onClick={() => setFilters({ ...NO_FILTERS, cat: c.id })}
-                        className="group relative flex h-[124px] flex-col overflow-hidden rounded-[28px] bg-tint p-4 text-left transition-colors hover:bg-sage"
+                        className="relative isolate flex h-[112px] flex-col justify-end overflow-hidden rounded-[20px] p-3.5 text-left"
                       >
-                        <span className="text-[16px] font-semibold tracking-[-0.01em] text-ink">{c.label}</span>
-                        <span className="t-support text-muted-ink">
+                        {dish && <FoodImage photo={dish.photo} sizes="(min-width: 768px) 220px, 180px" decorative className="!absolute inset-0 -z-10" />}
+                        <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-green-deep/95 via-green-deep/35 via-45% to-transparent to-80%" />
+                        <span className="t-card text-white">{c.label}</span>
+                        <span className="t-support text-white/90">
                           {count} {count === 1 ? "dish" : "dishes"}
                         </span>
-                        {dish && <Plate photo={dish.photo} sizes="116px" decorative className="absolute -bottom-6 -right-5 size-[116px] transition-transform duration-300 group-hover:-translate-y-1" />}
                       </button>
                     );
                   })
-                : [0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-[124px] rounded-[28px]" />)}
+                : [0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-[112px] rounded-[20px]" />)}
             </div>
           </section>
 
@@ -331,7 +332,7 @@ export default function SearchPage() {
               }
             />
           ) : (
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">{results.map((m) => <FoodRow key={m.id} item={m} />)}</div>
+            <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">{results.map((m) => <FoodRow key={m.id} item={m} />)}</div>
           )}
         </div>
       )}

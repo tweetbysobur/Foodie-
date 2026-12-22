@@ -16,26 +16,26 @@ export function Summary({
   className?: string;
 }) {
   return (
-    <dl className={cx("flex flex-col gap-2.5 rounded-[var(--radius-card)] bg-tint p-5", className)}>
-      <div className="t-body flex justify-between gap-4 text-[15px]">
+    <dl className={cx("flex flex-col gap-2.5 rounded-[var(--radius-card)] bg-tint p-4", className)}>
+      <div className="t-body flex justify-between gap-4">
         <dt className="text-muted-ink">Food subtotal</dt>
         <dd className="tabular text-ink">{naira(totals.subtotal)}</dd>
       </div>
       {vendorFees.map((v) => (
-        <div key={v.name} className="t-body flex justify-between gap-4 text-[15px]">
+        <div key={v.name} className="t-body flex justify-between gap-4">
           <dt className="min-w-0 truncate text-muted-ink">Delivery from {v.name}</dt>
           <dd className="tabular shrink-0 text-ink">{naira(v.fee)}</dd>
         </div>
       ))}
       {totals.discount > 0 && (
-        <div className="t-body flex justify-between gap-4 text-[15px]">
+        <div className="t-body flex justify-between gap-4">
           <dt className="text-green">Discount ({promoCode})</dt>
           <dd className="tabular font-medium text-green">-{naira(totals.discount)}</dd>
         </div>
       )}
       <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-line pt-3.5">
         <dt className="t-card text-ink">Total</dt>
-        <dd className="t-price text-[20px] text-ink">{naira(totals.total)}</dd>
+        <dd className="t-price text-[17px] text-ink">{naira(totals.total)}</dd>
       </div>
     </dl>
   );
