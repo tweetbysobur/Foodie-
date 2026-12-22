@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 import { Banknote, Bell, Camera, ChevronRight, FileText, Heart, History, Image as ImageIcon, LifeBuoy, LogOut, Mail, MapPin, Phone, ShieldCheck, UserRound } from "lucide-react";
+import { maskPhone } from "@/lib/format";
 import { PAYMENT_METHODS } from "@/lib/payments";
 import { useStore } from "@/store/app-store";
 import { useCatalog } from "@/store/catalog";
@@ -104,7 +105,7 @@ export default function ProfilePage() {
         />
         <div className="min-w-0 flex-1">
           <p className="t-section truncate text-ink">{p.name}</p>
-          <p className="t-support truncate text-muted-ink">{p.phone || "No phone number yet"}</p>
+          <p className="t-support truncate text-muted-ink">{p.phone ? maskPhone(p.phone) : "No phone number yet"}</p>
           <button onClick={() => file.current?.click()} className="t-support mt-0.5 inline-flex items-center gap-1 font-medium text-green">
             <Camera className="size-3.5" aria-hidden /> {p.photo ? "Change photo" : "Add a photo"}
           </button>
@@ -116,7 +117,7 @@ export default function ProfilePage() {
 
       <Group title="Personal information">
         <Row icon={UserRound} label="Name" value={p.name} onClick={() => setSheet("edit")} />
-        <Row icon={Phone} label="Phone number" value={p.phone || "Add"} onClick={() => setSheet("edit")} />
+        <Row icon={Phone} label="Phone number" value={p.phone ? maskPhone(p.phone) : "Add"} onClick={() => setSheet("edit")} />
         <Row icon={Mail} label="Email" value={p.email || "Add"} onClick={() => setSheet("edit")} />
       </Group>
 

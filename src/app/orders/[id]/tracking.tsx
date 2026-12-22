@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { use, useState } from "react";
 import { Bike, Check, ChefHat, CircleCheck, Info, MapPin, PackageCheck, Phone, ReceiptText, Store, X } from "lucide-react";
-import { clockTime, naira, shortDate } from "@/lib/format";
+import { clockTime, naira, shortDate, maskPhone } from "@/lib/format";
 import { DEMO_TRACKING, STATUS_STEPS, VENDORS_CONNECTED, canCancel, orderStatus } from "@/lib/order-status";
 import { paymentLabel } from "@/lib/payments";
 import { useNow, useStore } from "@/store/app-store";
@@ -151,7 +151,7 @@ export function Tracking({ params }: { params: Promise<{ id: string }> }) {
               <li className="flex gap-3">
                 <Phone className="mt-0.5 size-5 shrink-0 text-green" aria-hidden />
                 <span className="t-body text-ink">
-                  {order.contact.name}, {order.contact.phone} · {paymentLabel(order.paymentMethod)}
+                  {order.contact.name}, {maskPhone(order.contact.phone)} · {paymentLabel(order.paymentMethod)}
                 </span>
               </li>
             </ul>
